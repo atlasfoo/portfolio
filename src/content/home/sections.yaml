@@ -1,0 +1,58 @@
+architecture:
+  index: '01'
+  tag:
+    es: 'ARQUITECTURA EN VIVO'
+    en: 'LIVE ARCHITECTURE'
+  title:
+    es: 'Una arquitectura, contada en vivo'
+    en: 'One architecture, told live'
+  lead:
+    es: 'Así se ve un sistema diseñado para fallar bien: capas desacopladas, comunicación asíncrona y visibilidad de punta a punta.'
+    en: 'This is what a system designed to fail gracefully looks like: decoupled layers, async communication and end-to-end visibility.'
+  hint:
+    es: '// pasa el cursor o toca cada pieza'
+    en: '// hover or tap each piece'
+capabilities:
+  index: '02'
+  tag:
+    es: 'CAPACIDADES'
+    en: 'CAPABILITIES'
+  title:
+    es: 'Lo que hago bien'
+    en: 'What I do well'
+stack:
+  index: '03'
+  tag:
+    es: 'STACK'
+    en: 'STACK'
+  title:
+    es: 'Herramientas que domino'
+    en: 'Tools I’m fluent in'
+sectors:
+  index: '04'
+  tag:
+    es: 'DOMINIOS'
+    en: 'DOMAINS'
+  title:
+    es: 'Dónde he dejado huella'
+    en: 'Where I’ve left a mark'
+  lead:
+    es: 'Seis años cruzando sectores donde un error no es una opción.'
+    en: 'Six years across sectors where a mistake is not an option.'
+projects:
+  index: '05'
+  tag:
+    es: 'PROYECTOS'
+    en: 'PROJECTS'
+  title:
+    es: 'Proyectos'
+    en: 'Projects'
+  lead:
+    es: 'Una muestra de sistemas que llevé a producción.'
+    en: 'A sample of systems I took to production.'
+projectsEmptyState:
+  es: 'Ningún proyecto coincide con este filtro.'
+  en: 'No projects match this filter.'
+certTag:
+  es: 'CERTIFICACIÓN'
+  en: 'CERTIFICATION'

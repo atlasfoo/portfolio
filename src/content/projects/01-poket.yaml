@@ -1,0 +1,16 @@
+order: 1
+name: 'Poket'
+tags:
+  - 'pay'
+  - 'fin'
+stack:
+  - 'React Native'
+  - 'Node.js'
+  - 'AWS'
+  - 'Kubernetes'
+kind:
+  es: 'Billetera digital · Pagos'
+  en: 'Digital wallet · Payments'
+description:
+  es: 'Billetera y aceptación de pagos pensada para acercar servicios financieros a más personas.'
+  en: 'A wallet and payment acceptance product built to bring financial services to more people.'

@@ -1,0 +1,20 @@
+order: 1
+published: true
+badge:
+  top: 'AWS'
+  bottom: 'CERTIFIED'
+image: '/certs/cert-aws-saa.png'
+name: 'AWS Certified Solutions Architect'
+issuer: 'Amazon Web Services'
+dates:
+  issued:
+    es: 'Emitido'
+    en: 'Issued'
+  expires:
+    es: 'Vence'
+    en: 'Expires'
+issued: '2024-03-15'
+expires: '2027-03-15'
+status:
+  es: 'Vigente · Verificable'
+  en: 'Active · Verifiable'

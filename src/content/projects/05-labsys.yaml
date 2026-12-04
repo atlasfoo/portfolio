@@ -1,0 +1,14 @@
+order: 5
+name: 'Labsys'
+tags:
+  - 'med'
+stack:
+  - 'Django'
+  - 'PostgreSQL'
+  - 'React'
+kind:
+  es: 'Sistema para sector médico'
+  en: 'Healthcare system'
+description:
+  es: 'Sistema para laboratorios médicos, con foco en la trazabilidad de los resultados.'
+  en: 'A system for medical labs, focused on the traceability of results.'

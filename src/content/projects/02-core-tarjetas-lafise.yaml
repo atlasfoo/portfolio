@@ -1,0 +1,16 @@
+order: 2
+name: 'Core de Tarjetas LAFISE'
+tags:
+  - 'pay'
+  - 'fin'
+stack:
+  - 'C# .NET'
+  - 'PostgreSQL'
+  - 'Amazon ECS'
+  - 'Event-driven'
+kind:
+  es: 'Emisión y control de tarjetas'
+  en: 'Card issuing & control'
+description:
+  es: 'Core regional para emitir y controlar medios de pago en varios países.'
+  en: 'A regional core to issue and control payment cards across several countries.'

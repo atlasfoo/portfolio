@@ -1,0 +1,28 @@
+index: '06'
+tag:
+  es: 'METODOLOGÍA'
+  en: 'METHODOLOGY'
+title:
+  es: 'Cómo construyo hoy'
+  en: 'How I build today'
+body:
+  es: 'Integro agentes de IA dentro de una metodología de desarrollo propia. No para reemplazar el criterio, sino para multiplicarlo: más velocidad, menos trabajo repetitivo y más tiempo para la arquitectura y el negocio.'
+  en: 'I weave AI agents into my own development methodology. Not to replace judgment, but to multiply it: more speed, less busywork and more time for architecture and the business.'
+tools:
+  - 'OpenCode'
+  - 'Claude Code'
+  - 'Cursor'
+  - 'Antigravity'
+terminal:
+  command: '$ opencode --role architect'
+  comment:
+    es: '# desarrollo agéntico + criterio humano'
+    en: '# agentic dev + human judgment'
+  done:
+    - es: 'arquitectura propuesta'
+      en: 'architecture proposed'
+    - es: 'tests generados'
+      en: 'tests generated'
+  running:
+    es: '> construyendo'
+    en: '> building'
