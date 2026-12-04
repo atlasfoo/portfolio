@@ -1,0 +1,45 @@
+groups:
+  - id: 'languages'
+    label:
+      es: 'Lenguajes'
+      en: 'Languages'
+    items:
+      - 'C# (.NET Core)'
+      - 'Python · Django · FastAPI'
+      - 'Node.js'
+      - 'Java'
+      - 'SQL'
+  - id: 'frontend'
+    label:
+      es: 'Frontend'
+      en: 'Frontend'
+    items:
+      - 'Next.js'
+      - 'React'
+      - 'React Native'
+  - id: 'devops'
+    label:
+      es: 'DevOps & CI/CD'
+      en: 'DevOps & CI/CD'
+    items:
+      - 'GitHub Actions'
+      - 'Azure Pipelines'
+      - 'GitHub'
+      - 'Azure DevOps'
+  - id: 'cloud'
+    label:
+      es: 'Contenedores & Nube'
+      en: 'Containers & Cloud'
+    items:
+      - 'AWS'
+      - 'Amazon ECS'
+      - 'Kubernetes'
+  - id: 'architecture'
+    label:
+      es: 'Arquitectura'
+      en: 'Architecture'
+    items:
+      - 'Microservicios'
+      - 'Event-driven'
+      - 'Vendorizada'
+      - 'No vendorizada'

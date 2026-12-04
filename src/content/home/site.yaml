@@ -1,0 +1,37 @@
+seo:
+  title: 'Jerry Mejía — Software Architect & AWS Cloud Engineer'
+  description: 'Portfolio of Jerry Mejía, Software Architect & AWS Cloud Engineer. Distributed systems, observable, resilient, high-availability cloud architecture.'
+nav:
+  brand: 'atlasfoo'
+  links:
+    - id: 'architecture'
+      href: '#architecture'
+      label:
+        es: 'Arquitectura'
+        en: 'Architecture'
+    - id: 'stack'
+      href: '#stack'
+      label:
+        es: 'Stack'
+        en: 'Stack'
+    - id: 'sectors'
+      href: '#sectors'
+      label:
+        es: 'Sectores'
+        en: 'Sectors'
+    - id: 'projects'
+      href: '#projects'
+      label:
+        es: 'Proyectos'
+        en: 'Projects'
+  status:
+    es: 'Disponible'
+    en: 'Available'
+  langToggle:
+    es: 'EN'
+    en: 'ES'
+footer:
+  name: 'Jerry Mejía'
+  credit:
+    es: 'Diseñado y construido por Jerry Mejía'
+    en: 'Designed and built by Jerry Mejía'

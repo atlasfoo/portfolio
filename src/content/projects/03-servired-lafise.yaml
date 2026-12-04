@@ -1,0 +1,14 @@
+order: 3
+name: 'ServiRED LAFISE'
+tags:
+  - 'fin'
+stack:
+  - '.NET Core'
+  - 'SQL'
+  - 'Azure DevOps'
+kind:
+  es: 'Red de sucursales no bancarias'
+  en: 'Non-bank branch network'
+description:
+  es: 'Plataforma para operar servicios financieros fuera de la sucursal tradicional.'
+  en: 'A platform to run financial services beyond the traditional branch.'

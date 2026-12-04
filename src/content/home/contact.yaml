@@ -1,0 +1,19 @@
+title:
+  es: 'Hablemos de tu sistema'
+  en: 'Let’s talk about your system'
+lead:
+  es: 'Reclutador o cliente: si necesitas a alguien que entienda el código y el negocio por igual, escríbeme.'
+  en: 'Recruiter or client: if you need someone who speaks both code and business, reach out.'
+links:
+  - id: 'email'
+    href: 'mailto:iscomejia15@outlook.com'
+    label: 'iscomejia15@outlook.com'
+    external: false
+  - id: 'github'
+    href: 'https://github.com/atlasfoo'
+    label: 'github/atlasfoo'
+    external: true
+  - id: 'linkedin'
+    href: 'https://linkedin.com/in/jerrymejia15'
+    label: 'in/jerrymejia15'
+    external: true

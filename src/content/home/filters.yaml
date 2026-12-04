@@ -1,0 +1,19 @@
+defaultFilterId: 'all'
+filters:
+  - id: 'all'
+    label:
+      es: 'Todos'
+      en: 'All'
+    matchesAll: true
+  - id: 'fin'
+    label:
+      es: 'Financiero'
+      en: 'Financial'
+  - id: 'pay'
+    label:
+      es: 'Pagos'
+      en: 'Payments'
+  - id: 'med'
+    label:
+      es: 'Médico'
+      en: 'Healthcare'

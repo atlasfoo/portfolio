@@ -1,0 +1,50 @@
+capabilities:
+  - number: '01'
+    title:
+      es: 'Sistemas distribuidos'
+      en: 'Distributed systems'
+    description:
+      es: 'Microservicios desacoplados que escalan por separado y fallan sin arrastrar al resto.'
+      en: 'Decoupled microservices that scale independently and fail without dragging the rest down.'
+  - number: '02'
+    title:
+      es: 'Observabilidad y trazabilidad'
+      en: 'Observability & tracing'
+    description:
+      es: 'Logs, métricas y trazas para entender el sistema antes de que el usuario note algo.'
+      en: 'Logs, metrics and traces to understand the system before users notice anything.'
+  - number: '03'
+    title:
+      es: 'Resiliencia y alta disponibilidad'
+      en: 'Resilience & high availability'
+    description:
+      es: 'Reintentos, circuit breakers y redundancia para que todo siga de pie.'
+      en: 'Retries, circuit breakers and redundancy that keep everything standing.'
+  - number: '04'
+    title:
+      es: 'DevOps y CI/CD'
+      en: 'DevOps & CI/CD'
+    description:
+      es: 'Pipelines en GitHub Actions y Azure DevOps que entregan sin drama ni sorpresas.'
+      en: 'GitHub Actions and Azure DevOps pipelines that ship with no drama, no surprises.'
+  - number: '05'
+    title:
+      es: 'Liderazgo técnico'
+      en: 'Technical leadership'
+    description:
+      es: 'Acompaño equipos: decisiones de arquitectura, mentoría y foco compartido.'
+      en: 'I guide teams: architecture decisions, mentorship and shared focus.'
+  - number: '06'
+    title:
+      es: 'Puente técnico–negocio'
+      en: 'Tech–business bridge'
+    description:
+      es: 'Traduzco requisitos de negocio en arquitectura, y arquitectura en valor real.'
+      en: 'I translate business needs into architecture, and architecture into real value.'
+  - number: '07'
+    title:
+      es: 'Auditoría y cumplimiento'
+      en: 'Audit & compliance'
+    description:
+      es: 'Sistemas auditables y alineados a la regulación de cada sector.'
+      en: 'Auditable systems aligned with each sector’s regulation.'
