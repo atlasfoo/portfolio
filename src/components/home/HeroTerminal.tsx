@@ -1,9 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import {
-  TERMINAL_LINES,
-  TERMINAL_TITLE,
-  type TerminalTone,
-} from '../../content/homepage';
+import type { TerminalLine, TerminalTone } from '../../lib/content/schemas';
 import {
   classifyLine,
   prefersReducedMotion,
@@ -11,6 +7,12 @@ import {
 } from '../../lib/home/typewriter';
 import type { Lang } from '../../lib/lang';
 import { getCurrentLang, LANG_CHANGE_EVENT } from '../../lib/lang-client';
+
+/** Props supplied by `Hero.astro` from the loaded homepage content. */
+export interface HeroTerminalProps {
+  title: string;
+  lines: readonly TerminalLine[];
+}
 
 /** Mock's tick pacing: `setTimeout(tick, 13 + Math.random() * 24)`. */
 const TICK_BASE_MS = 13;
@@ -29,8 +31,8 @@ const TONE_CLASS: Record<TerminalTone, string> = {
   muted: 'text-muted',
 };
 
-function snippetFor(lang: Lang): string {
-  return TERMINAL_LINES.map((line) => line[lang]).join('\n');
+function snippetFor(lines: readonly TerminalLine[], lang: Lang): string {
+  return lines.map((line) => line[lang]).join('\n');
 }
 
 /** SSR-safe: the island is server-rendered before `document` exists. */
@@ -45,18 +47,25 @@ function readLang(): Lang {
  * the language changes. Under `prefers-reduced-motion` the full snippet is
  * rendered at once and no timer is ever scheduled.
  */
-export default function HeroTerminal() {
+export default function HeroTerminal({ title, lines }: HeroTerminalProps) {
   const [lang, setLang] = useState<Lang>(readLang);
   const [revealed, setRevealed] = useState('');
 
   useEffect(() => {
-    const onLangChange = () => setLang(readLang());
+    const onLangChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ lang?: string }>).detail;
+      setLang(
+        detail?.lang === 'es' || detail?.lang === 'en'
+          ? detail.lang
+          : readLang(),
+      );
+    };
     window.addEventListener(LANG_CHANGE_EVENT, onLangChange);
     return () => window.removeEventListener(LANG_CHANGE_EVENT, onLangChange);
   }, []);
 
   useEffect(() => {
-    const full = snippetFor(lang);
+    const full = snippetFor(lines, lang);
 
     if (prefersReducedMotion(window.matchMedia)) {
       setRevealed(full);
@@ -77,7 +86,7 @@ export default function HeroTerminal() {
     tick();
 
     return () => clearTimeout(timer);
-  }, [lang]);
+  }, [lang, lines]);
 
   const shownLines = revealed.split('\n');
 
@@ -88,7 +97,7 @@ export default function HeroTerminal() {
         <span className="size-2.5 rounded-full bg-term-amber" />
         <span className="size-2.5 rounded-full bg-term-green" />
         <span className="flex-1" />
-        <span className="font-mono text-2xs text-dim">{TERMINAL_TITLE}</span>
+        <span className="font-mono text-2xs text-dim">{title}</span>
       </div>
 
       <div className="min-h-[262px] px-5 pt-5 pb-6">
@@ -99,8 +108,8 @@ export default function HeroTerminal() {
           {shownLines.map((text, i) => {
             // Tone comes from the *full* source line so a line's colour does
             // not flip mid-reveal; `revealed` is always a prefix of `full`,
-            // so `shownLines[i]` is a prefix of `TERMINAL_LINES[i][lang]`.
-            const source = TERMINAL_LINES[i]?.[lang] ?? text;
+            // so `shownLines[i]` is a prefix of `lines[i][lang]`.
+            const source = lines[i]?.[lang] ?? text;
             return (
               <Fragment key={source}>
                 {i > 0 && '\n'}

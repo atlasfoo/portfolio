@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
-import { METHODOLOGY_COPY } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
 import Methodology from './Methodology.astro';
 
 function escapeRegExp(value: string): string {
@@ -9,11 +9,12 @@ function escapeRegExp(value: string): string {
 }
 
 test('renders both language variants of the title in the shared serif treatment', async () => {
+  const { methodology } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Methodology);
 
-  expect(result).toContain(METHODOLOGY_COPY.title.es);
-  expect(result).toContain(METHODOLOGY_COPY.title.en);
+  expect(result).toContain(methodology.title.es);
+  expect(result).toContain(methodology.title.en);
 
   // Bilingual show/hide convention: both language variants render inline,
   // tagged for CSS to show/hide based on <html data-lang>.
@@ -26,13 +27,14 @@ test('renders both language variants of the title in the shared serif treatment'
 });
 
 test('renders both language variants of the body copy with no mono font', async () => {
+  const { methodology } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Methodology);
 
-  expect(result).toContain(METHODOLOGY_COPY.body.es);
-  expect(result).toContain(METHODOLOGY_COPY.body.en);
+  expect(result).toContain(methodology.body.es);
+  expect(result).toContain(methodology.body.en);
 
-  const bodyTextIndex = result.indexOf(METHODOLOGY_COPY.body.en);
+  const bodyTextIndex = result.indexOf(methodology.body.en);
   expect(bodyTextIndex).toBeGreaterThan(-1);
   const beforeBody = result.slice(0, bodyTextIndex);
   const lastPTagMatch = [...beforeBody.matchAll(/<p class="([^"]*)"/g)].pop();
@@ -40,11 +42,12 @@ test('renders both language variants of the body copy with no mono font', async 
 });
 
 test('renders every tool as an accent-variant Chip', async () => {
+  const { methodology } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Methodology);
 
   let cursor = 0;
-  for (const tool of METHODOLOGY_COPY.tools) {
+  for (const tool of methodology.tools) {
     const index = result.indexOf(tool, cursor);
     expect(index, tool).toBeGreaterThanOrEqual(0);
     cursor = index + tool.length;
@@ -66,6 +69,7 @@ test("outer card carries the mock's radius, tinted border and radial-gradient ba
 });
 
 test('renders the static terminal snippet block with colored lines and a blink cursor', async () => {
+  const { methodology } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Methodology);
 
@@ -73,24 +77,24 @@ test('renders the static terminal snippet block with colored lines and a blink c
   // colored as the mock's blue `$` prompt.
   expect(result).toMatch(
     new RegExp(
-      `<[^>]*text-primary2[^>]*>${escapeRegExp(METHODOLOGY_COPY.terminal.command)}`,
+      `<[^>]*text-primary2[^>]*>${escapeRegExp(methodology.terminal.command)}`,
     ),
   );
 
   // Comment line, both languages, dim tone.
   expect(result).toMatch(
     new RegExp(
-      `<[^>]*text-dim[^>]*>[\\s\\S]*${escapeRegExp(METHODOLOGY_COPY.terminal.comment.es)}`,
+      `<[^>]*text-dim[^>]*>[\\s\\S]*${escapeRegExp(methodology.terminal.comment.es)}`,
     ),
   );
   expect(result).toMatch(
     new RegExp(
-      `<[^>]*text-dim[^>]*>[\\s\\S]*${escapeRegExp(METHODOLOGY_COPY.terminal.comment.en)}`,
+      `<[^>]*text-dim[^>]*>[\\s\\S]*${escapeRegExp(methodology.terminal.comment.en)}`,
     ),
   );
 
   // "Done" lines, both languages, green check.
-  for (const line of METHODOLOGY_COPY.terminal.done) {
+  for (const line of methodology.terminal.done) {
     expect(result).toContain(line.es);
     expect(result).toContain(line.en);
   }
@@ -99,12 +103,12 @@ test('renders the static terminal snippet block with colored lines and a blink c
   // Running line, both languages, bright body tone.
   expect(result).toMatch(
     new RegExp(
-      `<[^>]*text-body[^>]*>[\\s\\S]*${escapeRegExp(METHODOLOGY_COPY.terminal.running.es)}`,
+      `<[^>]*text-body[^>]*>[\\s\\S]*${escapeRegExp(methodology.terminal.running.es)}`,
     ),
   );
   expect(result).toMatch(
     new RegExp(
-      `<[^>]*text-body[^>]*>[\\s\\S]*${escapeRegExp(METHODOLOGY_COPY.terminal.running.en)}`,
+      `<[^>]*text-body[^>]*>[\\s\\S]*${escapeRegExp(methodology.terminal.running.en)}`,
     ),
   );
 

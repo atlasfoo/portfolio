@@ -1,32 +1,28 @@
 import { useEffect, useState } from 'react';
-import {
-  DEFAULT_FILTER_ID,
-  FILTER_DEFS,
-  type FilterDef,
-  PROJECTS,
-  PROJECTS_EMPTY_STATE,
-  type Project,
-  SECTION_COPY,
-} from '../../content/homepage';
+import type {
+  Bilingual,
+  FilterDef,
+  Project,
+  SectionHeader,
+} from '../../lib/content/schemas';
 import { SECTION_TITLE_CLASS } from '../../lib/home/layout';
 import { filterProjects } from '../../lib/home/project-filter';
 import type { Lang } from '../../lib/lang';
 import { getCurrentLang, LANG_CHANGE_EVENT } from '../../lib/lang-client';
 
 /**
- * Projects section grid: a row of filter pills over a card grid, ported
- * from the mock's `filters` / `projects` blocks.
+ * Projects section grid: a row of filter pills over a card grid, driven by
+ * editorial props from the parent Astro component.
  *
  * Contract (encoded in `ProjectsGrid.test.tsx`):
  *  - Default export, mounted as a `client:visible` island by `Projects.astro`.
- *  - `projects` / `filters` are optional and default to `PROJECTS` /
- *    `FILTER_DEFS`; they exist so tests can inject edge-case data (the real
- *    content has no filter that matches zero projects).
+ *  - Receives `projects`, `filters`, `sectionCopy`, `emptyState`, and optional
+ *    `defaultFilterId` as props.
  *  - Each card carries `data-testid="project-card"` and a heading whose
  *    accessible name is exactly the project name.
  *  - Each filter is a `<button>` whose accessible name is its label in the
  *    active language, with `aria-pressed` reflecting the active filter.
- *  - A filter matching nothing renders `PROJECTS_EMPTY_STATE` instead of
+ *  - A filter matching nothing renders `emptyState[lang]` instead of
  *    an empty grid.
  *
  * Unlike the `.astro` components, this island cannot use the dual-span
@@ -36,10 +32,12 @@ import { getCurrentLang, LANG_CHANGE_EVENT } from '../../lib/lang-client';
  * rather than during render so the server-rendered island (which has no
  * `document`) and its first client render agree.
  */
-
-interface ProjectsGridProps {
-  projects?: readonly Project[];
-  filters?: readonly FilterDef[];
+export interface ProjectsGridProps {
+  projects: readonly Project[];
+  filters: readonly FilterDef[];
+  defaultFilterId?: string;
+  sectionCopy: SectionHeader;
+  emptyState: Bilingual;
 }
 
 const FILTER_BASE_CLASS =
@@ -52,35 +50,53 @@ const FILTER_IDLE_CLASS =
   'text-subtle border-border2 bg-panel hover:border-primary2 hover:text-body';
 
 export default function ProjectsGrid({
-  projects = PROJECTS,
-  filters = FILTER_DEFS,
+  projects,
+  filters,
+  defaultFilterId,
+  sectionCopy,
+  emptyState,
 }: ProjectsGridProps) {
   const [lang, setLang] = useState<Lang>('en');
-  const [activeFilterId, setActiveFilterId] = useState(DEFAULT_FILTER_ID);
+  const initialFilterId =
+    defaultFilterId ??
+    filters.find((filter) => filter.matchesAll)?.id ??
+    filters[0]?.id ??
+    'all';
+  const [activeFilterId, setActiveFilterId] = useState(initialFilterId);
 
   useEffect(() => {
-    const syncLang = () => setLang(getCurrentLang());
+    setLang(getCurrentLang());
 
-    syncLang();
-    window.addEventListener(LANG_CHANGE_EVENT, syncLang);
-    return () => window.removeEventListener(LANG_CHANGE_EVENT, syncLang);
+    const onLangChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ lang?: string }>).detail;
+      setLang(
+        detail?.lang === 'es' || detail?.lang === 'en'
+          ? detail.lang
+          : getCurrentLang(),
+      );
+    };
+
+    window.addEventListener(LANG_CHANGE_EVENT, onLangChange);
+    return () => window.removeEventListener(LANG_CHANGE_EVENT, onLangChange);
   }, []);
 
-  const visibleProjects = filterProjects(projects, activeFilterId);
+  const activeFilter = filters.find((filter) => filter.id === activeFilterId);
+  const visibleProjects = filterProjects(
+    projects,
+    activeFilter?.matchesAll ? 'all' : activeFilterId,
+  );
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="flex flex-col gap-3">
           <p className="font-mono text-primary-600 text-xs uppercase tracking-wide">
-            {SECTION_COPY.projects.index} — {SECTION_COPY.projects.tag[lang]}
+            {sectionCopy.index} — {sectionCopy.tag[lang]}
           </p>
-          <h2 className={SECTION_TITLE_CLASS}>
-            {SECTION_COPY.projects.title[lang]}
-          </h2>
-          {SECTION_COPY.projects.lead && (
+          <h2 className={SECTION_TITLE_CLASS}>{sectionCopy.title[lang]}</h2>
+          {sectionCopy.lead && (
             <p className="max-w-[600px] font-sans text-base text-muted leading-relaxed">
-              {SECTION_COPY.projects.lead[lang]}
+              {sectionCopy.lead[lang]}
             </p>
           )}
         </div>
@@ -108,7 +124,7 @@ export default function ProjectsGrid({
 
       {visibleProjects.length === 0 ? (
         <p className="font-mono text-muted rounded-xl border border-border2 bg-panel p-6 text-center text-sm">
-          {PROJECTS_EMPTY_STATE[lang]}
+          {emptyState[lang]}
         </p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-4">
@@ -124,7 +140,7 @@ export default function ProjectsGrid({
                 </h3>
                 {/* Decorative: the mock marks every project card with the
                     same "in production" dot — there is no per-project status
-                    in `PROJECTS` for a screen reader to announce. */}
+                    in project data for a screen reader to announce. */}
                 <span
                   aria-hidden="true"
                   className="mt-2 h-[7px] w-[7px] shrink-0 rounded-full bg-success-400 shadow-[0_0_8px_var(--color-success-400)]"

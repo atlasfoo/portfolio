@@ -1,36 +1,21 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { TERMINAL_LINES } from '../../content/homepage';
+import type { TerminalLine } from '../../lib/content/schemas';
 import type { Lang } from '../../lib/lang';
 import { dispatchLangChange } from '../../lib/lang-client';
 import HeroTerminal from './HeroTerminal';
 
-/**
- * `HeroTerminal.tsx` does not exist yet (it lands in T-031) — this file is
- * expected to fail with a "module not found" error until then. It encodes
- * the contract for the React island that types out the hero terminal copy:
- *
- *  - On mount, reads the active language via `getCurrentLang()` and reveals
- *    that language's snippet (`TERMINAL_LINES.map(l => l[lang]).join('\n')`)
- *    incrementally over time via `setTimeout`/`stepReveal`, unless
- *    `prefersReducedMotion(window.matchMedia)` is true, in which case the
- *    full snippet renders immediately with no stepped reveal.
- *  - Subscribes to `window`'s `langchange` event and restarts the reveal
- *    for the new language's snippet when it fires.
- *  - Renders the (possibly partial) revealed text as the `textContent` of
- *    a single element queryable via `data-testid="hero-terminal-output"`.
- *    This is the DOM contract T-031 must implement against.
- *
- * `matchMedia` is stubbed via `vi.stubGlobal` (jsdom doesn't implement it).
- * Typing-over-time assertions use fake timers; exact frame-by-frame timing
- * is not asserted (the mock's reveal-stepper RNG makes that non-
- * deterministic) — only the shape: a non-empty, strict-prefix mid-typing
- * state, followed eventually by the full snippet.
- */
+const TEST_TITLE = 'fixture@terminal — zsh';
+
+const TEST_LINES: readonly TerminalLine[] = [
+  { tone: 'prompt', en: '$ fixture check', es: '$ fixture verificar' },
+  { tone: 'success', en: '✓ fixture ready', es: '✓ fixture listo' },
+  { tone: 'muted', en: 'fixture summary line', es: 'línea resumen fixture' },
+];
 
 function fullSnippet(lang: Lang): string {
-  return TERMINAL_LINES.map((line) => line[lang]).join('\n');
+  return TEST_LINES.map((line) => line[lang]).join('\n');
 }
 
 function stubMatchMedia(reducedMotion: boolean): void {
@@ -55,16 +40,19 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.lang;
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
 describe('HeroTerminal', () => {
-  test('types out the English snippet over time', () => {
+  test('renders the injected window title and types out the English snippet over time', () => {
     stubMatchMedia(false);
     vi.useFakeTimers();
 
-    render(<HeroTerminal />);
+    render(<HeroTerminal title={TEST_TITLE} lines={TEST_LINES} />);
+    expect(screen.getByText(TEST_TITLE)).toBeTruthy();
+
     const output = screen.getByTestId('hero-terminal-output');
     const fullEn = fullSnippet('en');
 
@@ -88,7 +76,7 @@ describe('HeroTerminal', () => {
     stubMatchMedia(false);
     vi.useFakeTimers();
 
-    render(<HeroTerminal />);
+    render(<HeroTerminal title={TEST_TITLE} lines={TEST_LINES} />);
     const output = screen.getByTestId('hero-terminal-output');
 
     // Let the English snippet finish typing first.
@@ -131,7 +119,7 @@ describe('HeroTerminal', () => {
     stubMatchMedia(true);
     vi.useFakeTimers();
 
-    render(<HeroTerminal />);
+    render(<HeroTerminal title={TEST_TITLE} lines={TEST_LINES} />);
     const output = screen.getByTestId('hero-terminal-output');
     const fullEn = fullSnippet('en');
 

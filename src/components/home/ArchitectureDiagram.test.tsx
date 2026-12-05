@@ -3,16 +3,24 @@ import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { Bilingual } from '../../lib/content/schemas';
 import {
   ARCHITECTURE_CONNECTIONS,
   ARCHITECTURE_NODES,
   DEFAULT_ARCHITECTURE_NODE_ID,
-  SECTION_COPY,
-} from '../../content/homepage';
+} from '../../lib/home/architecture-graph';
 import { dispatchLangChange } from '../../lib/lang-client';
-// Component doesn't exist yet (T-036) — this import is expected to fail to
-// resolve, which is the "red for the right reason" this test starts red for.
 import ArchitectureDiagram from './ArchitectureDiagram';
+
+const TEST_TAG: Bilingual = {
+  en: 'FIXTURE ARCHITECTURE',
+  es: 'ARQUITECTURA DE PRUEBA',
+};
+
+const TEST_HINT: Bilingual = {
+  en: '// fixture hover hint',
+  es: '// pista fixture en vivo',
+};
 
 /**
  * Failing-first tests for `ArchitectureDiagram.tsx` (T-036).
@@ -130,7 +138,7 @@ describe('ArchitectureDiagram', () => {
   });
 
   test('shows the default node detail on first render', () => {
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     const defaultNode = getNode(DEFAULT_ARCHITECTURE_NODE_ID);
     const detail = screen.getByTestId('arch-detail');
@@ -138,7 +146,7 @@ describe('ArchitectureDiagram', () => {
   });
 
   test('a node button is a real <button>, reachable by Tab', () => {
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     const button = screen.getByTestId('arch-node-a');
     expect(button.tagName).toBe('BUTTON');
@@ -146,7 +154,7 @@ describe('ArchitectureDiagram', () => {
 
   test('clicking a node button updates the detail panel and the connecting lines highlight state', async () => {
     const user = userEvent.setup();
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     await user.click(screen.getByTestId('arch-node-a'));
 
@@ -155,7 +163,7 @@ describe('ArchitectureDiagram', () => {
 
   test('Tab-ing to a node button and pressing Enter updates state the same way a click does', async () => {
     const user = userEvent.setup();
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     await tabToNode(user, 'arch-node-ap');
     await user.keyboard('{Enter}');
@@ -165,7 +173,7 @@ describe('ArchitectureDiagram', () => {
 
   test('Tab-ing to a node button and pressing Space updates state the same way a click does', async () => {
     const user = userEvent.setup();
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     await tabToNode(user, 'arch-node-u');
     await user.keyboard(' ');
@@ -175,7 +183,7 @@ describe('ArchitectureDiagram', () => {
 
   test('re-renders the detail panel with the active node text on langchange', async () => {
     const user = userEvent.setup();
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     await user.click(screen.getByTestId('arch-node-a'));
     expectNodeActive('a', 'en');
@@ -188,7 +196,7 @@ describe('ArchitectureDiagram', () => {
   });
 
   test('a node button shows its label and subtitle, not old SVG metrics', () => {
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     const node = getNode('a');
     const button = screen.getByTestId('arch-node-a');
@@ -197,12 +205,10 @@ describe('ArchitectureDiagram', () => {
   });
 
   test('renders the hover/tap hint inside the detail panel, above the active node detail', () => {
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     const hint = screen.getByTestId('arch-hint');
-    expect(hint.textContent ?? '').toContain(
-      SECTION_COPY.architecture.hint?.en,
-    );
+    expect(hint.textContent ?? '').toContain(TEST_HINT.en);
 
     const detail = screen.getByTestId('arch-detail');
     const hintIndex = Array.from(detail.querySelectorAll('*')).indexOf(hint);
@@ -214,10 +220,32 @@ describe('ArchitectureDiagram', () => {
     expect(headingIndex).toBeGreaterThan(hintIndex);
   });
 
+  test('renders injected tag aria-label and hint in EN and switches both to ES on langchange', () => {
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
+
+    const board = screen.getByTestId('arch-board');
+    const hint = screen.getByTestId('arch-hint');
+    expect(board.getAttribute('aria-label')).toBe(TEST_TAG.en);
+    expect(hint.textContent ?? '').toContain(TEST_HINT.en);
+
+    act(() => {
+      dispatchLangChange('es');
+    });
+
+    expect(board.getAttribute('aria-label')).toBe(TEST_TAG.es);
+    expect(hint.textContent ?? '').toContain(TEST_HINT.es);
+  });
+
+  test('omits arch-hint when hint prop is omitted', () => {
+    render(<ArchitectureDiagram tag={TEST_TAG} />);
+
+    expect(screen.queryByTestId('arch-hint')).toBeNull();
+  });
+
   // Detail sits under the stage: card treatment on mobile, top-bordered strip
   // on desktop, never a hardcoded dark fill or surface-800.
   test('the detail panel uses theme-aware tokens, not a hardcoded dark gradient stop', () => {
-    render(<ArchitectureDiagram />);
+    render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
     const detail = screen.getByTestId('arch-detail');
     expect(detail.className).not.toMatch(/surface-800/);
@@ -229,7 +257,7 @@ describe('ArchitectureDiagram', () => {
 
   describe('mobile radial hub', () => {
     test('uses one unified stage for mobile and desktop without duplicating nodes or detail panels', () => {
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       expect(screen.queryByTestId('arch-mobile-list')).toBeNull();
       expect(screen.queryByTestId('arch-detail-mobile')).toBeNull();
@@ -240,7 +268,7 @@ describe('ArchitectureDiagram', () => {
     });
 
     test('renders a square radial hub below md and a 4-column grid from md upward', () => {
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       const board = screen.getByTestId('arch-board');
       expect(board.className).toMatch(/\baspect-square\b/);
@@ -258,7 +286,7 @@ describe('ArchitectureDiagram', () => {
     });
 
     test('positions nodes radially below md with negocio centered as a pill and subtitles hidden on mobile', () => {
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       const negocio = screen.getByTestId('arch-node-negocio');
       expect(negocio.className).toMatch(/\bmax-md:absolute\b/);
@@ -282,7 +310,7 @@ describe('ArchitectureDiagram', () => {
     });
 
     test('detail sits below the full-width stage with mobile card and desktop top-border strip', () => {
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       const diagram = screen.getByTestId('arch-diagram');
       const detail = screen.getByTestId('arch-detail');
@@ -312,7 +340,7 @@ describe('ArchitectureDiagram', () => {
       document.documentElement.dataset.lang = 'es';
       stubMatchMedia(false);
       const user = userEvent.setup();
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       await user.click(screen.getByTestId('arch-node-a'));
       expectNodeActive('a', 'es');
@@ -331,7 +359,7 @@ describe('ArchitectureDiagram', () => {
       document.documentElement.dataset.lang = 'en';
       stubMatchMedia(true);
       const user = userEvent.setup();
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       await user.click(screen.getByTestId('arch-node-a'));
       expectNodeActive('a', 'en');
@@ -356,7 +384,7 @@ describe('ArchitectureDiagram', () => {
 
     test('light theme stage does not depend on a hardcoded dark-only panel fill', () => {
       document.documentElement.dataset.theme = 'light';
-      render(<ArchitectureDiagram />);
+      render(<ArchitectureDiagram tag={TEST_TAG} hint={TEST_HINT} />);
 
       const { component, lib } = readDiagramSources();
       expect(component).not.toMatch(DARK_ONLY_PANEL);

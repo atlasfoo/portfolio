@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
-import { CERT_COPY, CERT_TAG, CONTACT_COPY } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
+import type { ContactLink } from '../../lib/content/schemas';
 import { resolveCertImage } from '../../lib/home/cert-badge';
 import { formatCertDate } from '../../lib/home/cert-dates';
 import CertContact from './CertContact.astro';
@@ -21,21 +22,19 @@ function anchorTagFor(html: string, href: string): string {
   return match ? match[0] : '';
 }
 
-function getContactLink(id: string) {
-  const link = CONTACT_COPY.links.find((item) => item.id === id);
-  expect(
-    link,
-    `expected contact link "${id}" in CONTACT_COPY.links`,
-  ).toBeDefined();
+function getContactLink(links: readonly ContactLink[], id: string) {
+  const link = links.find((item) => item.id === id);
+  expect(link, `expected contact link "${id}" in contact.links`).toBeDefined();
   if (!link) throw new Error(`Missing contact link "${id}"`);
   return link;
 }
 
 test('renders the primary cert badge and name', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const [firstCert] = CERT_COPY;
+  const [firstCert] = certifications;
   const resolvedImage = resolveCertImage(firstCert.image);
   if (resolvedImage) {
     expect(result).toContain(`src="${resolvedImage}"`);
@@ -53,10 +52,11 @@ test('renders the primary cert badge and name', async () => {
 });
 
 test('renders issue and expiry dates with machine-readable datetimes', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const [firstCert] = CERT_COPY;
+  const [firstCert] = certifications;
   const issued = formatCertDate(firstCert.issued);
   const expires = formatCertDate(firstCert.expires);
 
@@ -105,11 +105,12 @@ test('renders the remote credential link when provided', async () => {
 });
 
 test('renders both language variants of the cert tag', async () => {
+  const { certTag } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  expect(result).toContain(CERT_TAG.en);
-  expect(result).toContain(CERT_TAG.es);
+  expect(result).toContain(certTag.en);
+  expect(result).toContain(certTag.es);
 
   // Bilingual show/hide convention: both language variants render inline,
   // tagged for CSS to show/hide based on <html data-lang>.
@@ -118,21 +119,23 @@ test('renders both language variants of the cert tag', async () => {
 });
 
 test('renders contact heading and lede in both languages', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  expect(result).toContain(CONTACT_COPY.title.en);
-  expect(result).toContain(CONTACT_COPY.title.es);
+  expect(result).toContain(contact.title.en);
+  expect(result).toContain(contact.title.es);
 
-  expect(result).toContain(CONTACT_COPY.lead.en);
-  expect(result).toContain(CONTACT_COPY.lead.es);
+  expect(result).toContain(contact.lead.en);
+  expect(result).toContain(contact.lead.es);
 });
 
 test('mailto CTA links to the right address and reuses Button styling', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const emailLink = getContactLink('email');
+  const emailLink = getContactLink(contact.links, 'email');
   const mailAnchor = anchorTagFor(result, emailLink.href);
 
   // Not external in the same sense as GitHub/LinkedIn — no new-tab target.
@@ -147,20 +150,22 @@ test('mailto CTA links to the right address and reuses Button styling', async ()
 });
 
 test('GitHub link opens externally with rel="noopener"', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const githubLink = getContactLink('github');
+  const githubLink = getContactLink(contact.links, 'github');
   const githubAnchor = anchorTagFor(result, githubLink.href);
   expect(githubAnchor).toContain('target="_blank"');
   expect(githubAnchor).toContain('rel="noopener"');
 });
 
 test('LinkedIn link opens externally with rel="noopener"', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const linkedinLink = getContactLink('linkedin');
+  const linkedinLink = getContactLink(contact.links, 'linkedin');
   const linkedinAnchor = anchorTagFor(result, linkedinLink.href);
   expect(linkedinAnchor).toContain('target="_blank"');
   expect(linkedinAnchor).toContain('rel="noopener"');
@@ -174,10 +179,11 @@ test('lays out a two-card grid (cert / contact) matching the mock proportions', 
 });
 
 test("cert badge matches the mock's exact gradient tile and copy hierarchy", async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const [firstCert] = CERT_COPY;
+  const [firstCert] = certifications;
   // Only assert the generated tile when no badge image is present; with an
   // image in `public/certs/` the `<img>` variant replaces it by design.
   if (!/<img[^>]+src="\/certs\//.test(result)) {
@@ -203,10 +209,11 @@ test("contact card carries the mock's radial-glow background and serif title", a
 });
 
 test('contact lead carries no mono font', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const leadIndex = result.indexOf(CONTACT_COPY.lead.en);
+  const leadIndex = result.indexOf(contact.lead.en);
   expect(leadIndex).toBeGreaterThan(-1);
   const beforeLead = result.slice(0, leadIndex);
   const lastPTag = [...beforeLead.matchAll(/<p class="([^"]*)"/g)].pop();
@@ -214,16 +221,17 @@ test('contact lead carries no mono font', async () => {
 });
 
 test('GitHub and LinkedIn links render as bordered mono pills', async () => {
+  const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const githubLink = getContactLink('github');
+  const githubLink = getContactLink(contact.links, 'github');
   const githubAnchor = anchorTagFor(result, githubLink.href);
   expect(githubAnchor).toMatch(/rounded-\[10px\]/);
   expect(githubAnchor).toMatch(/border-border2/);
   expect(githubAnchor).toMatch(/font-mono/);
 
-  const linkedinLink = getContactLink('linkedin');
+  const linkedinLink = getContactLink(contact.links, 'linkedin');
   const linkedinAnchor = anchorTagFor(result, linkedinLink.href);
   expect(linkedinAnchor).toMatch(/rounded-\[10px\]/);
   expect(linkedinAnchor).toMatch(/border-border2/);
@@ -231,22 +239,24 @@ test('GitHub and LinkedIn links render as bordered mono pills', async () => {
 });
 
 test('renders the certification slider with dynamic position label', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const expectedPosition = `01 / ${String(CERT_COPY.length).padStart(2, '0')}`;
+  const expectedPosition = `01 / ${String(certifications.length).padStart(2, '0')}`;
   expect(result).toContain(expectedPosition);
 });
 
-test('renders slider navigation controls matching CERT_COPY length', async () => {
+test('renders slider navigation controls matching published certifications length', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  for (let i = 0; i < CERT_COPY.length; i++) {
+  for (let i = 0; i < certifications.length; i++) {
     expect(result).toContain(`aria-label="Certification ${i + 1}"`);
   }
 
-  if (CERT_COPY.length > 1) {
+  if (certifications.length > 1) {
     expect(result).toMatch(/aria-label="[^"]*(?:previous|anterior)[^"]*"/i);
     expect(result).toMatch(/aria-label="[^"]*(?:next|siguiente)[^"]*"/i);
   } else {
@@ -256,11 +266,12 @@ test('renders slider navigation controls matching CERT_COPY length', async () =>
   }
 });
 
-test('renders all configured certifications from CERT_COPY', async () => {
+test('renders only published certifications from content collections', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  for (const cert of CERT_COPY) {
+  for (const cert of certifications) {
     expect(result).toContain(cert.name);
     expect(result).toContain(cert.issuer);
     if (!resolveCertImage(cert.image) && cert.badge) {
@@ -268,4 +279,83 @@ test('renders all configured certifications from CERT_COPY', async () => {
       expect(result).toContain(cert.badge.bottom);
     }
   }
+  expect(result).not.toContain('Scrum Foundation Professional Certification');
+});
+
+test('falls back to the generated badge tile when a cert image does not exist', async () => {
+  const container = await AstroContainer.create();
+  const result = await container.renderToString(CertContact, {
+    props: {
+      certs: [
+        {
+          published: true,
+          name: 'Missing Image Cert',
+          issuer: 'Cloud Issuer',
+          image: '/certs/does-not-exist.png',
+          badge: { top: 'TST', bottom: 'FALLBACK' },
+        },
+      ],
+    },
+  });
+
+  expect(result).toContain('Missing Image Cert');
+  expect(result).not.toContain('does-not-exist.png');
+  expect(result).toMatch(/size-\[74px\][^"]*rounded-\[14px\]/);
+  expect(result).toContain('linear-gradient(145deg,#2F6BFF,#1b3fa8)');
+  expect(result).toContain('TST');
+  expect(result).toContain('FALLBACK');
+});
+
+test('falls back to the generated badge tile when a cert image attempts path traversal', async () => {
+  const container = await AstroContainer.create();
+  const result = await container.renderToString(CertContact, {
+    props: {
+      certs: [
+        {
+          published: true,
+          name: 'Traversal Guard Cert',
+          issuer: 'Security Issuer',
+          image: '/certs/../../etc/passwd',
+          badge: { top: 'SEC', bottom: 'SAFE' },
+        },
+      ],
+    },
+  });
+
+  expect(result).toContain('Traversal Guard Cert');
+  expect(result).not.toContain('etc/passwd');
+  expect(result).not.toContain('<img');
+  expect(result).toMatch(/size-\[74px\][^"]*rounded-\[14px\]/);
+  expect(result).toContain('linear-gradient(145deg,#2F6BFF,#1b3fa8)');
+  expect(result).toContain('SEC');
+  expect(result).toContain('SAFE');
+});
+
+test('filters out unpublished certs passed via props and hides slider arrows when one remains', async () => {
+  const container = await AstroContainer.create();
+  const result = await container.renderToString(CertContact, {
+    props: {
+      certs: [
+        {
+          published: true,
+          name: 'Published Cert',
+          issuer: 'Verified Org',
+          badge: { top: 'PUB', bottom: 'LIVE' },
+        },
+        {
+          published: false,
+          name: 'Draft Cert',
+          issuer: 'Hidden Org',
+          badge: { top: 'DRF', bottom: 'DRAFT' },
+        },
+      ],
+    },
+  });
+
+  expect(result).toContain('Published Cert');
+  expect(result).not.toContain('Draft Cert');
+  expect(result).toContain('01 / 01');
+  expect(result).not.toMatch(
+    /aria-label="[^"]*(?:previous|anterior|next|siguiente)[^"]*"/i,
+  );
 });

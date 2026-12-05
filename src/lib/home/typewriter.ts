@@ -1,4 +1,4 @@
-import type { TerminalTone } from '../../content/homepage';
+import type { TerminalTone } from '../content/schemas';
 
 const HIGHLIGHT_KEYWORDS = ['production', 'growing', 'producción', 'creciendo'];
 
