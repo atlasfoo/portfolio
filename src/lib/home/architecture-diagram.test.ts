@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import {
-  ARCHITECTURE_CONNECTIONS,
-  ARCHITECTURE_NODES,
-  DEFAULT_ARCHITECTURE_NODE_ID,
-} from '../../content/homepage';
-import {
   lineState,
   resolveActiveNode,
   stageLinkPath,
 } from './architecture-diagram';
+import {
+  ARCHITECTURE_CONNECTIONS,
+  ARCHITECTURE_NODES,
+  DEFAULT_ARCHITECTURE_NODE_ID,
+} from './architecture-graph';
 
 /**
  * `resolveActiveNode` keeps the detail panel from going blank.

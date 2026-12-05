@@ -1,31 +1,31 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
-import { HERO_COPY } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
 import { PAGE_CONTAINER_CLASS } from '../../lib/home/layout';
 import Footer from './Footer.astro';
 
 test('Footer renders the dual-language footer line', async () => {
+  const { footer } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Footer);
 
-  // Assert the name string appears
-  expect(result).toContain('Jerry Mejía');
+  expect(result).toContain(footer.name);
 
-  // Assert both language variants of credit appear with proper data-lang-content attributes
   expect(result).toContain('data-lang-content="en"');
-  expect(result).toContain('Designed and built by Jerry Mejía');
+  expect(result).toContain(footer.credit.en);
 
   expect(result).toContain('data-lang-content="es"');
-  expect(result).toContain('Diseñado y construido por Jerry Mejía');
+  expect(result).toContain(footer.credit.es);
 });
 
 test('renders the hero kicker beside the name on the left side, both languages', async () => {
+  const { footer, hero } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Footer);
 
-  expect(result).toContain(`Jerry Mejía — `);
-  expect(result).toContain(HERO_COPY.kicker.en);
-  expect(result).toContain(HERO_COPY.kicker.es);
+  expect(result).toContain(`${footer.name} — `);
+  expect(result).toContain(hero.kicker.en);
+  expect(result).toContain(hero.kicker.es);
 });
 
 test('lays out a single justify-between row inside the shared page container, mono ~11.5px, dim tone', async () => {

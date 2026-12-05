@@ -1,23 +1,25 @@
 ---
-import { SECTION_COPY, SECTORS } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
 import { SECTION_TITLE_CLASS } from '../../lib/home/layout';
+
+const { sections, sectors } = await loadHomepageContent();
 ---
 
 <div class="space-y-8">
   <div class="space-y-3">
     <p class="font-mono text-xs uppercase tracking-wide text-primary-600">
-      <span data-lang-content="en">{SECTION_COPY.sectors.index} — {SECTION_COPY.sectors.tag.en}</span>
-      <span data-lang-content="es">{SECTION_COPY.sectors.index} — {SECTION_COPY.sectors.tag.es}</span>
+      <span data-lang-content="en">{sections.sectors.index} — {sections.sectors.tag.en}</span>
+      <span data-lang-content="es">{sections.sectors.index} — {sections.sectors.tag.es}</span>
     </p>
     <h2 class={SECTION_TITLE_CLASS}>
-      <span data-lang-content="en">{SECTION_COPY.sectors.title.en}</span>
-      <span data-lang-content="es">{SECTION_COPY.sectors.title.es}</span>
+      <span data-lang-content="en">{sections.sectors.title.en}</span>
+      <span data-lang-content="es">{sections.sectors.title.es}</span>
     </h2>
     {
-      SECTION_COPY.sectors.lead && (
+      sections.sectors.lead && (
         <p class="max-w-[600px] font-sans text-base leading-relaxed text-muted">
-          <span data-lang-content="en">{SECTION_COPY.sectors.lead.en}</span>
-          <span data-lang-content="es">{SECTION_COPY.sectors.lead.es}</span>
+          <span data-lang-content="en">{sections.sectors.lead.en}</span>
+          <span data-lang-content="es">{sections.sectors.lead.es}</span>
         </p>
       )
     }
@@ -25,7 +27,7 @@ import { SECTION_TITLE_CLASS } from '../../lib/home/layout';
 
   <div class="grid grid-cols-[repeat(auto-fill,minmax(255px,1fr))] gap-3.5">
     {
-      SECTORS.map((sector) => (
+      sectors.map((sector) => (
         // biome-ignore lint/correctness/useJsxKeyInIterable: Astro has no vdom reconciliation; native element has no key slot.
         <div class="flex items-start gap-3 rounded-[13px] border border-border2 bg-panel p-[22px] transition-[border-color,background-color] duration-200 hover:border-[rgba(47,107,255,0.4)] hover:bg-primary-600/5">
           <div class="size-2.5 mt-1 rounded-[3px] bg-primary shrink-0 shadow-[0_0_8px_var(--color-primary)]" />

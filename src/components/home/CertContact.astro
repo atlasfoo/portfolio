@@ -1,25 +1,32 @@
 ---
-import type { CertCopy } from '../../content/homepage';
-import { CERT_COPY, CERT_TAG, CONTACT_COPY } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
+import type { CertCopy } from '../../lib/content/schemas';
 import { resolveCertImage } from '../../lib/home/cert-badge';
 import Button from '../ui/Button.astro';
 import CertSlider from './CertSlider';
 
 /**
- * `credential` lets the page (or a test) supply the remote credential link
- * without editing the shared copy. The link is omitted when it is not set.
+ * `certs` and `credential` let callers override certifications or the remote
+ * verification link without editing YAML content.
  */
 interface Props {
+  certs?: readonly (CertCopy & { published?: boolean })[];
   credential?: CertCopy['credential'];
 }
 
-const { credential } = Astro.props;
+const { certs, credential } = Astro.props;
+const { certifications, certTag, contact } = await loadHomepageContent();
 
-const emailLink = CONTACT_COPY.links.find((link) => link.id === 'email');
-const githubLink = CONTACT_COPY.links.find((link) => link.id === 'github');
-const linkedinLink = CONTACT_COPY.links.find((link) => link.id === 'linkedin');
+const activeCerts = (certs ?? certifications).filter(
+  (cert) => cert.published !== false,
+);
+const resolvedCredential = credential ?? activeCerts[0]?.credential;
 
-const slides = CERT_COPY.map((cert) => ({
+const emailLink = contact.links.find((link) => link.id === 'email');
+const githubLink = contact.links.find((link) => link.id === 'github');
+const linkedinLink = contact.links.find((link) => link.id === 'linkedin');
+
+const slides = activeCerts.map((cert) => ({
   ...cert,
   image: resolveCertImage(cert.image),
 }));
@@ -35,19 +42,24 @@ const PILL_CLASS =
       aria-hidden="true"
     >
     </div>
-    <CertSlider client:visible certs={slides} credential={credential} tag={CERT_TAG} />
+    <CertSlider
+      client:visible
+      certs={slides}
+      credential={resolvedCredential}
+      tag={certTag}
+    />
   </div>
 
   <div
     class="flex flex-col justify-center gap-5 rounded-2xl border border-[rgba(47,107,255,0.28)] bg-panel bg-[radial-gradient(600px_300px_at_100%_0%,rgba(47,107,255,0.14),transparent_60%)] p-[38px]"
   >
     <h2 class="font-serif font-normal text-[clamp(28px,3.6vw,42px)] leading-[1.1] text-text">
-      <span data-lang-content="en">{CONTACT_COPY.title.en}</span>
-      <span data-lang-content="es">{CONTACT_COPY.title.es}</span>
+      <span data-lang-content="en">{contact.title.en}</span>
+      <span data-lang-content="es">{contact.title.es}</span>
     </h2>
     <p class="max-w-[480px] font-sans text-[15.5px] text-muted">
-      <span data-lang-content="en" set:html={CONTACT_COPY.lead.en} />
-      <span data-lang-content="es" set:html={CONTACT_COPY.lead.es} />
+      <span data-lang-content="en" set:html={contact.lead.en} />
+      <span data-lang-content="es" set:html={contact.lead.es} />
     </p>
 
     <div class="flex flex-wrap items-center gap-4">

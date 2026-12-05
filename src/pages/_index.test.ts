@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test, vi } from 'vitest';
 
@@ -6,35 +6,44 @@ vi.mock('astro:assets', () => ({
   Font: () => null,
 }));
 
-import {
-  CAPABILITIES,
-  CERT_COPY,
-  FOOTER_COPY,
-  HERO_COPY,
-  METHODOLOGY_COPY,
-  NAV_LABELS,
-  SECTION_COPY,
-  SECTORS,
-  STACK_GROUPS,
-} from '../content/homepage';
+import { loadHomepageContent } from '../lib/content/home';
 import { PAGE_CONTAINER_CLASS } from '../lib/home/layout';
 import Index from './index.astro';
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
 test('renders every homepage section in order', async () => {
+  const {
+    nav,
+    hero,
+    sections,
+    capabilities,
+    stackGroups,
+    sectors,
+    methodology,
+    certifications,
+    footer,
+  } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Index);
 
   const markers: Array<[string, string]> = [
-    ['Nav', NAV_LABELS.brand],
-    ['Hero', HERO_COPY.title.en],
-    ['ArchitectureSection', SECTION_COPY.architecture.title.en],
-    ['Capabilities', CAPABILITIES[0].title.en],
-    ['Stack', STACK_GROUPS[0].label.en],
-    ['Sectors', SECTORS[0].title.en],
-    ['Projects', SECTION_COPY.projects.title.en],
-    ['Methodology', METHODOLOGY_COPY.title.en],
-    ['CertContact', CERT_COPY[0].name],
-    ['Footer', FOOTER_COPY.name],
+    ['Nav', nav.brand],
+    ['Hero', hero.title.en],
+    ['ArchitectureSection', sections.architecture.title.en],
+    ['Capabilities', capabilities[0].title.en],
+    ['Stack', stackGroups[0].label.en],
+    ['Sectors', sectors[0].title.en],
+    ['Projects', sections.projects.title.en],
+    ['Methodology', methodology.title.en],
+    ['CertContact', certifications[0].name],
+    ['Footer', footer.name],
   ];
 
   let previousIndex = -1;
@@ -42,8 +51,8 @@ test('renders every homepage section in order', async () => {
   const text = result.replace(/<[^>]+>/g, '');
   for (const [name, marker] of markers) {
     // Search forward from the last match, not from position 0 — some
-    // markers collide (e.g. `NAV_LABELS.links[3].label.en` and
-    // `SECTION_COPY.projects.title.en` are both literally "Projects"), so an
+    // markers collide (e.g. `nav.links[3].label.en` and
+    // `sections.projects.title.en` are both literally "Projects"), so an
     // unanchored `indexOf` would keep finding the same earlier occurrence
     // (inside Nav's own link text) for every later section too.
     const index = text.indexOf(marker, previousIndex + 1);
@@ -56,16 +65,30 @@ test('renders every homepage section in order', async () => {
 });
 
 test('every Nav anchor href has a matching in-page id exactly once', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Index);
 
-  for (const link of NAV_LABELS.links) {
+  for (const link of nav.links) {
     expect(result).toContain(`href="${link.href}"`);
 
     const idAttr = `id="${link.id}"`;
     const occurrences = result.split(idAttr).length - 1;
     expect(occurrences, `expected exactly one "${idAttr}" in the page`).toBe(1);
   }
+});
+
+test('does not expose any /blog link in Nav or any blog page route under src/pages', async () => {
+  const container = await AstroContainer.create();
+  const result = await container.renderToString(Index);
+
+  const navMatch = result.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+  expect(navMatch).not.toMatch(/href="[^"]*\/blog\b/i);
+  expect(navMatch).not.toContain('Blog');
+  expect(navMatch).not.toContain('blog.html');
+
+  const pageEntries = readdirSync(new URL('./', import.meta.url));
+  expect(pageEntries.some((entry) => /^blog(?:\.|$)/i.test(entry))).toBe(false);
 });
 
 test('insets every top-level section in the shared page container', async () => {
@@ -111,26 +134,27 @@ test('wordmark text atlasfoo remains visible on the page if the nav SVG is absen
   expect(withoutSvg.replace(/<[^>]+>/g, '')).toContain('atlasfoo');
 });
 
-test('home head uses the design title and description', async () => {
+test('home head uses the design SEO title and description from content collections', async () => {
+  const { seo } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Index);
 
+  expect(result).toContain(`<title>${escapeHtml(seo.title)}</title>`);
   expect(result).toContain(
-    '<title>Jerry Mejía — Software Architect &amp; AWS Cloud Engineer</title>',
-  );
-  expect(result).toContain(
-    '<meta name="description" content="Portfolio of Jerry Mejía, Software Architect &amp; AWS Cloud Engineer. Distributed systems, observable, resilient, high-availability cloud architecture.">',
+    `<meta name="description" content="${escapeHtml(seo.description)}">`,
   );
 });
 
-test('homepage renders the certification slider with position indicator and configured certifications', async () => {
+test('homepage renders the certification slider with published certifications only', async () => {
+  const { certifications } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Index);
 
-  const expectedPosition = `01 / ${String(CERT_COPY.length).padStart(2, '0')}`;
+  const expectedPosition = `01 / ${String(certifications.length).padStart(2, '0')}`;
   expect(result).toContain(expectedPosition);
 
-  for (const cert of CERT_COPY) {
+  for (const cert of certifications) {
     expect(result).toContain(cert.name);
   }
+  expect(result).not.toContain('Scrum Foundation Professional Certification');
 });

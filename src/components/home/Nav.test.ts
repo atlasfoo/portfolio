@@ -1,40 +1,37 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
+import { loadHomepageContent } from '../../lib/content/home';
 import { PAGE_CONTAINER_CLASS } from '../../lib/home/layout';
 import Nav from './Nav.astro';
 
 test('renders the wordmark', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
-  expect(result.replace(/<[^>]+>/g, '')).toContain('atlasfoo');
+  expect(result.replace(/<[^>]+>/g, '')).toContain(nav.brand);
   expect(result).not.toContain('jerry.mejia');
 });
 
-test('renders section anchor links with English ids', async () => {
+test('renders section anchor links from content collections', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
-  expect(result).toContain('href="#architecture"');
-  expect(result).toContain('href="#stack"');
-  expect(result).toContain('href="#sectors"');
-  expect(result).toContain('href="#projects"');
+  for (const link of nav.links) {
+    expect(result).toContain(`href="${link.href}"`);
+  }
 });
 
 test('renders both language variants of each link label', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
-  // English labels
-  expect(result).toContain('Architecture');
-  expect(result).toContain('Stack');
-  expect(result).toContain('Sectors');
-  expect(result).toContain('Projects');
-
-  // Spanish labels (Stack is identical in both languages)
-  expect(result).toContain('Arquitectura');
-  expect(result).toContain('Sectores');
-  expect(result).toContain('Proyectos');
+  for (const link of nav.links) {
+    expect(result).toContain(link.label.en);
+    expect(result).toContain(link.label.es);
+  }
 
   // Bilingual show/hide convention: both language variants render inline,
   // tagged for CSS to show/hide based on <html data-lang>.
@@ -46,16 +43,18 @@ test('does not render a Blog link', async () => {
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
+  expect(result).not.toMatch(/href="[^"]*\/blog\b/i);
   expect(result).not.toContain('Blog');
   expect(result).not.toContain('blog.html');
 });
 
 test('renders a bilingual status pill with a dot marker', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
-  expect(result).toContain('Available');
-  expect(result).toContain('Disponible');
+  expect(result).toContain(nav.status.en);
+  expect(result).toContain(nav.status.es);
   expect(result).toContain('data-lang-content="en"');
   expect(result).toContain('data-lang-content="es"');
 
@@ -147,6 +146,7 @@ test('hides the desktop link/status row below md: and collapses it into a mobile
 });
 
 test('the mobile disclosure repeats the same section links and status pill, stacked', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
@@ -156,12 +156,11 @@ test('the mobile disclosure repeats the same section links and status pill, stac
   expect(detailsMatch).not.toBeNull();
   const mobileMenu = detailsMatch?.[0] ?? '';
 
-  expect(mobileMenu).toContain('href="#architecture"');
-  expect(mobileMenu).toContain('href="#stack"');
-  expect(mobileMenu).toContain('href="#sectors"');
-  expect(mobileMenu).toContain('href="#projects"');
-  expect(mobileMenu).toContain('Available');
-  expect(mobileMenu).toContain('Disponible');
+  for (const link of nav.links) {
+    expect(mobileMenu).toContain(`href="${link.href}"`);
+  }
+  expect(mobileMenu).toContain(nav.status.en);
+  expect(mobileMenu).toContain(nav.status.es);
 });
 
 test('the hamburger summary has an accessible name', async () => {
@@ -212,6 +211,7 @@ test('desktop activity guide hint does not bake opacity-0 into its class list', 
 });
 
 test('the existing mobile disclosure menu retains the same in-page anchors as the desktop list', async () => {
+  const { nav } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(Nav);
 
@@ -226,12 +226,7 @@ test('the existing mobile disclosure menu retains the same in-page anchors as th
     (m) => m[1],
   );
 
-  expect(mobileAnchors).toEqual([
-    '#architecture',
-    '#stack',
-    '#sectors',
-    '#projects',
-  ]);
+  expect(mobileAnchors).toEqual(nav.links.map((link) => link.href));
 });
 
 test('renders the wordmark as atlas plus a foo child span using the text-brand-foo theme utility', async () => {

@@ -1,5 +1,16 @@
 ---
+import { loadHomepageContent } from '../../lib/content/home';
 import ProjectsGrid from './ProjectsGrid';
+
+const { projects, filters, defaultFilterId, sections, projectsEmptyState } =
+  await loadHomepageContent();
 ---
 
-<ProjectsGrid client:visible />
+<ProjectsGrid
+  client:visible
+  projects={projects}
+  filters={filters}
+  defaultFilterId={defaultFilterId}
+  sectionCopy={sections.projects}
+  emptyState={projectsEmptyState}
+/>

@@ -1,5 +1,12 @@
 import { animate, createDrawable, stagger } from 'animejs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Bilingual } from '../../lib/content/schemas';
+import {
+  resolveActiveNode,
+  type StageBox,
+  shouldAnimateStage,
+  stageLinkPath,
+} from '../../lib/home/architecture-diagram';
 import {
   ARCHITECTURE_CONNECTIONS,
   ARCHITECTURE_LAYERS,
@@ -7,16 +14,15 @@ import {
   type ArchitectureNode,
   type ArchitectureNodeIcon,
   DEFAULT_ARCHITECTURE_NODE_ID,
-  SECTION_COPY,
-} from '../../content/homepage';
-import {
-  resolveActiveNode,
-  type StageBox,
-  shouldAnimateStage,
-  stageLinkPath,
-} from '../../lib/home/architecture-diagram';
+} from '../../lib/home/architecture-graph';
 import type { Lang } from '../../lib/lang';
 import { getCurrentLang, LANG_CHANGE_EVENT } from '../../lib/lang-client';
+
+/** Props supplied by `ArchitectureSection.astro` from homepage copy. */
+export interface ArchitectureDiagramProps {
+  tag: Bilingual;
+  hint?: Bilingual;
+}
 
 const useIsoLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -160,12 +166,14 @@ function NodeIcon({
  */
 function DetailPanel({
   activeNode,
+  hint,
   lang,
   testId,
   hintTestId,
   placement = 'card',
 }: {
   activeNode: ArchitectureNode | undefined;
+  hint?: Bilingual;
   lang: Lang;
   testId: string;
   hintTestId: string;
@@ -179,7 +187,7 @@ function DetailPanel({
 
   return (
     <div aria-live="polite" className={frame} data-testid={testId}>
-      {SECTION_COPY.architecture.hint && (
+      {hint && (
         <p
           className={`${placement === 'below' ? 'mb-4' : 'mb-auto'} flex items-center gap-2 font-mono text-primary-600 text-xs tracking-wide`}
           data-testid={hintTestId}
@@ -188,7 +196,7 @@ function DetailPanel({
             aria-hidden="true"
             className="size-[7px] flex-none animate-pulse rounded-full bg-[var(--arch-live)] shadow-[0_0_10px_var(--arch-live)] motion-reduce:animate-none"
           />
-          {SECTION_COPY.architecture.hint[lang]}
+          {hint[lang]}
         </p>
       )}
 
@@ -360,7 +368,10 @@ const MOBILE_HUB_NODE_CLASS: Record<string, string> = {
  * shortcut: glow sits on the active node, not the pointer — upgrade if the
  * stage should track the cursor.
  */
-export default function ArchitectureDiagram() {
+export default function ArchitectureDiagram({
+  tag,
+  hint,
+}: ArchitectureDiagramProps) {
   const lang = useLang();
   const [activeId, setActiveId] = useState<string>(
     DEFAULT_ARCHITECTURE_NODE_ID,
@@ -546,7 +557,7 @@ export default function ArchitectureDiagram() {
         </svg>
 
         <section
-          aria-label={SECTION_COPY.architecture.tag[lang]}
+          aria-label={tag[lang]}
           className="relative z-10 block aspect-square min-h-[280px] md:grid md:aspect-auto md:min-h-[480px] md:grid-cols-4 md:gap-3"
           data-testid="arch-board"
         >
@@ -622,6 +633,7 @@ export default function ArchitectureDiagram() {
 
       <DetailPanel
         activeNode={activeNode}
+        hint={hint}
         hintTestId="arch-hint"
         lang={lang}
         placement="below"

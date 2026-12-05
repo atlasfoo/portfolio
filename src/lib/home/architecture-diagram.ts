@@ -1,8 +1,8 @@
-import type {
-  ArchitectureConnection,
-  ArchitectureNode,
-} from '../../content/homepage';
-import { DEFAULT_ARCHITECTURE_NODE_ID } from '../../content/homepage';
+import {
+  type ArchitectureConnection,
+  type ArchitectureNode,
+  DEFAULT_ARCHITECTURE_NODE_ID,
+} from './architecture-graph';
 
 const LINE_ON = { stroke: 'rgba(91,140,255,0.95)', width: 2 } as const;
 const LINE_OFF = { stroke: 'rgba(120,140,200,0.22)', width: 1.1 } as const;

@@ -1,8 +1,9 @@
 ---
-import { METHODOLOGY_COPY } from '../../content/homepage';
+import { loadHomepageContent } from '../../lib/content/home';
 import Chip from '../ui/Chip.astro';
 
-const { index, tag, title, body, tools, terminal } = METHODOLOGY_COPY;
+const { methodology } = await loadHomepageContent();
+const { index, tag, title, body, tools, terminal } = methodology;
 ---
 
 <div
