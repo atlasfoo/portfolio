@@ -1,0 +1,762 @@
+media:
+  - name: certs
+    label: Certification Badges
+    input: public/certs
+    output: /certs
+    categories:
+      - image
+    rename: safe
+  - name: blog
+    label: Blog Media
+    input: public/blog
+    output: /blog
+    categories:
+      - image
+    rename: safe
+
+components:
+  bilingual:
+    type: object
+    fields:
+      - name: es
+        label: Español
+        type: string
+        required: true
+      - name: en
+        label: English
+        type: string
+        required: true
+  bilingualText:
+    type: object
+    fields:
+      - name: es
+        label: Español
+        type: text
+        required: true
+      - name: en
+        label: English
+        type: text
+        required: true
+
+content:
+  - name: home-site
+    label: Home · Site & Navigation
+    type: file
+    path: src/content/home/site.yaml
+    format: yaml
+    fields:
+      - name: seo
+        label: SEO Metadata
+        type: object
+        required: true
+        fields:
+          - name: title
+            label: Page Title
+            type: string
+            required: true
+          - name: description
+            label: Meta Description
+            type: text
+            required: true
+      - name: nav
+        label: Navigation
+        type: object
+        required: true
+        fields:
+          - name: brand
+            label: Brand Name
+            type: string
+            required: true
+          - name: links
+            label: Navigation Links
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: href
+                label: Target Anchor / URL
+                type: string
+                required: true
+              - name: label
+                label: Label
+                component: bilingual
+          - name: status
+            label: Availability Status
+            component: bilingual
+          - name: langToggle
+            label: Language Toggle Label
+            component: bilingual
+      - name: footer
+        label: Footer
+        type: object
+        required: true
+        fields:
+          - name: name
+            label: Author Name
+            type: string
+            required: true
+          - name: credit
+            label: Footer Credit
+            component: bilingual
+
+  - name: home-hero
+    label: Home · Hero & Terminal
+    type: file
+    path: src/content/home/hero.yaml
+    format: yaml
+    fields:
+      - name: hero
+        label: Hero Copy
+        type: object
+        required: true
+        fields:
+          - name: kicker
+            label: Kicker
+            component: bilingual
+          - name: title
+            label: Headline
+            component: bilingual
+          - name: subtitle
+            label: Subtitle
+            component: bilingualText
+          - name: ctaPrimary
+            label: Primary CTA
+            type: object
+            required: true
+            fields:
+              - name: href
+                label: Link
+                type: string
+                required: true
+              - name: label
+                label: Label
+                component: bilingual
+          - name: ctaSecondary
+            label: Secondary CTA
+            type: object
+            required: true
+            fields:
+              - name: href
+                label: Link
+                type: string
+                required: true
+              - name: label
+                label: Label
+                component: bilingual
+          - name: stats
+            label: Stats
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: value
+                label: Value
+                type: string
+                required: true
+              - name: label
+                label: Label
+                component: bilingual
+      - name: terminalTitle
+        label: Terminal Title
+        type: string
+        required: true
+      - name: terminalLines
+        label: Terminal Lines
+        type: object
+        list: true
+        fields:
+          - name: tone
+            label: Tone
+            type: select
+            required: true
+            options:
+              values:
+                - prompt
+                - success
+                - identity
+                - highlight
+                - muted
+          - name: es
+            label: Español
+            type: string
+            required: true
+          - name: en
+            label: English
+            type: string
+            required: true
+
+  - name: home-sections
+    label: Home · Section Headers
+    type: file
+    path: src/content/home/sections.yaml
+    format: yaml
+    fields:
+      - name: architecture
+        label: Architecture Section
+        type: object
+        required: true
+        fields:
+          - name: index
+            label: Index
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            component: bilingual
+          - name: title
+            label: Title
+            component: bilingual
+          - name: lead
+            label: Lead
+            component: bilingualText
+          - name: hint
+            label: Diagram Hint
+            component: bilingual
+      - name: capabilities
+        label: Capabilities Section
+        type: object
+        required: true
+        fields:
+          - name: index
+            label: Index
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            component: bilingual
+          - name: title
+            label: Title
+            component: bilingual
+          - name: lead
+            label: Lead
+            component: bilingualText
+          - name: hint
+            label: Hint
+            component: bilingual
+      - name: stack
+        label: Stack Section
+        type: object
+        required: true
+        fields:
+          - name: index
+            label: Index
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            component: bilingual
+          - name: title
+            label: Title
+            component: bilingual
+          - name: lead
+            label: Lead
+            component: bilingualText
+          - name: hint
+            label: Hint
+            component: bilingual
+      - name: sectors
+        label: Sectors Section
+        type: object
+        required: true
+        fields:
+          - name: index
+            label: Index
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            component: bilingual
+          - name: title
+            label: Title
+            component: bilingual
+          - name: lead
+            label: Lead
+            component: bilingualText
+          - name: hint
+            label: Hint
+            component: bilingual
+      - name: projects
+        label: Projects Section
+        type: object
+        required: true
+        fields:
+          - name: index
+            label: Index
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            component: bilingual
+          - name: title
+            label: Title
+            component: bilingual
+          - name: lead
+            label: Lead
+            component: bilingualText
+          - name: hint
+            label: Hint
+            component: bilingual
+      - name: projectsEmptyState
+        label: Projects Empty State
+        component: bilingual
+      - name: certTag
+        label: Certification Section Tag
+        component: bilingual
+
+  - name: home-capabilities
+    label: Home · Capabilities
+    type: file
+    path: src/content/home/capabilities.yaml
+    format: yaml
+    fields:
+      - name: capabilities
+        label: Capabilities
+        type: object
+        list:
+          min: 1
+        fields:
+          - name: number
+            label: Number
+            type: string
+            required: true
+          - name: title
+            label: Title
+            component: bilingual
+          - name: description
+            label: Description
+            component: bilingualText
+
+  - name: home-stack
+    label: Home · Tech Stack
+    type: file
+    path: src/content/home/stack.yaml
+    format: yaml
+    fields:
+      - name: groups
+        label: Stack Groups
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: label
+            label: Label
+            component: bilingual
+          - name: items
+            label: Technologies
+            type: string
+            list:
+              min: 1
+            required: true
+
+  - name: home-sectors
+    label: Home · Sectors
+    type: file
+    path: src/content/home/sectors.yaml
+    format: yaml
+    fields:
+      - name: sectors
+        label: Sectors
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: title
+            label: Title
+            component: bilingual
+          - name: description
+            label: Description
+            component: bilingualText
+
+  - name: home-filters
+    label: Home · Project Filters
+    type: file
+    path: src/content/home/filters.yaml
+    format: yaml
+    fields:
+      - name: defaultFilterId
+        label: Default Filter ID
+        type: string
+        required: true
+      - name: filters
+        label: Filters
+        type: object
+        list:
+          min: 1
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: label
+            label: Label
+            component: bilingual
+          - name: matchesAll
+            label: Matches All Projects
+            type: boolean
+            default: false
+
+  - name: home-methodology
+    label: Home · Methodology
+    type: file
+    path: src/content/home/methodology.yaml
+    format: yaml
+    fields:
+      - name: index
+        label: Section Index
+        type: string
+        required: true
+      - name: tag
+        label: Tag
+        component: bilingual
+      - name: title
+        label: Title
+        component: bilingual
+      - name: body
+        label: Body
+        component: bilingualText
+      - name: tools
+        label: Tools
+        type: string
+        list: true
+      - name: terminal
+        label: Methodology Terminal
+        type: object
+        required: true
+        fields:
+          - name: command
+            label: Command
+            type: string
+            required: true
+          - name: comment
+            label: Comment
+            component: bilingual
+          - name: done
+            label: Completed Steps
+            component: bilingual
+            list: true
+          - name: running
+            label: Running Step
+            component: bilingual
+
+  - name: home-contact
+    label: Home · Contact
+    type: file
+    path: src/content/home/contact.yaml
+    format: yaml
+    fields:
+      - name: title
+        label: Title
+        component: bilingual
+      - name: lead
+        label: Lead Copy
+        component: bilingualText
+      - name: links
+        label: Contact Links
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: href
+            label: URL / Link
+            type: string
+            required: true
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: external
+            label: Open in New Tab
+            type: boolean
+            default: false
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    format: yaml
+    filename: '{fields.order}-{primary}.yaml'
+    view:
+      fields:
+        - order
+        - name
+        - tags
+      primary: name
+      sort:
+        - order
+        - name
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: order
+        label: Order
+        type: number
+        required: true
+        options:
+          min: 0
+      - name: name
+        label: Project Name
+        type: string
+        required: true
+      - name: tags
+        label: Filter Tags
+        type: string
+        list:
+          min: 1
+        required: true
+      - name: stack
+        label: Tech Stack
+        type: string
+        list:
+          min: 1
+        required: true
+      - name: kind
+        label: Project Kind
+        component: bilingual
+      - name: description
+        label: Description
+        component: bilingualText
+
+  - name: certifications
+    label: Certifications
+    type: collection
+    path: src/content/certifications
+    format: yaml
+    filename: '{fields.order}-{primary}.yaml'
+    view:
+      fields:
+        - order
+        - name
+        - issuer
+        - published
+      primary: name
+      sort:
+        - order
+        - name
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: order
+        label: Order
+        type: number
+        required: true
+        options:
+          min: 0
+      - name: published
+        label: Published
+        type: boolean
+        required: true
+        default: true
+      - name: badge
+        label: Fallback Badge Text
+        type: object
+        fields:
+          - name: top
+            label: Top Line
+            type: string
+            required: true
+          - name: bottom
+            label: Bottom Line
+            type: string
+            required: true
+      - name: image
+        label: Badge Image
+        type: image
+        options:
+          media: certs
+      - name: name
+        label: Certification Name
+        type: string
+        required: true
+      - name: issuer
+        label: Issuer
+        type: string
+        required: true
+      - name: dates
+        label: Date Labels
+        type: object
+        fields:
+          - name: issued
+            label: Issued Label
+            component: bilingual
+          - name: expires
+            label: Expires Label
+            component: bilingual
+      - name: issued
+        label: Issued Date
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: expires
+        label: Expiration Date
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: status
+        label: Status
+        component: bilingual
+      - name: credential
+        label: Credential Link
+        type: object
+        fields:
+          - name: label
+            label: Label
+            component: bilingual
+          - name: href
+            label: Verification URL
+            type: string
+            required: true
+
+  - name: blog-en
+    label: Blog (EN)
+    type: collection
+    path: src/content/blog/en
+    format: yaml-frontmatter
+    exclude:
+      - .gitkeep
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields:
+        - title
+        - publishedAt
+        - draft
+      primary: title
+      sort:
+        - publishedAt
+        - title
+      default:
+        sort: publishedAt
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: publishedAt
+        label: Published At
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedAt
+        label: Updated At
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: draft
+        label: Draft
+        type: boolean
+        default: true
+      - name: cover
+        label: Cover Image
+        type: image
+        options:
+          media: blog
+      - name: translationKey
+        label: Translation Key
+        type: string
+      - name: body
+        label: Body
+        type: rich-text
+        options:
+          media: blog
+
+  - name: blog-es
+    label: Blog (ES)
+    type: collection
+    path: src/content/blog/es
+    format: yaml-frontmatter
+    exclude:
+      - .gitkeep
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields:
+        - title
+        - publishedAt
+        - draft
+      primary: title
+      sort:
+        - publishedAt
+        - title
+      default:
+        sort: publishedAt
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Descripción
+        type: text
+        required: true
+      - name: publishedAt
+        label: Fecha de publicación
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedAt
+        label: Fecha de actualización
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: tags
+        label: Etiquetas
+        type: string
+        list: true
+      - name: draft
+        label: Borrador
+        type: boolean
+        default: true
+      - name: cover
+        label: Imagen de portada
+        type: image
+        options:
+          media: blog
+      - name: translationKey
+        label: Clave de traducción
+        type: string
+      - name: body
+        label: Contenido
+        type: rich-text
+        options:
+          media: blog
+
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      create: 'chore(content): create {path}'
+      update: 'chore(content): update {path}'
+      delete: 'chore(content): delete {path}'
+      rename: 'chore(content): rename {oldFilename} to {newFilename}'
