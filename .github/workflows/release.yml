@@ -19,8 +19,10 @@ jobs:
     permissions:
       contents: write
     outputs:
+      mode: ${{ steps.resolve.outputs.mode }}
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      prev_tag: ${{ steps.resolve.outputs.prev_tag }}
       released: ${{ steps.released.outputs.released }}
     steps:
       - name: Generate App token
@@ -36,31 +38,24 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
 
+      - name: Resolve release mode
+        id: resolve
+        run: |
+          set -o pipefail
+          bash scripts/resolve-content-release.sh | tee -a "$GITHUB_OUTPUT"
+
       - name: Setup bun
+        if: steps.resolve.outputs.mode == 'code'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.2"
 
       - name: Install dependencies
+        if: steps.resolve.outputs.mode == 'code'
         run: bun install --frozen-lockfile
 
-      - name: Check for releasable commits
-        id: release-check
-        run: |
-          # Match the release tool's window: commits since the last stable tag,
-          # including commits that have only appeared in prereleases.
-          last_tag="$(git describe --tags --match 'v[0-9]*' --exclude '*-*' --abbrev=0 2>/dev/null || true)"
-          range="${last_tag:+${last_tag}..}HEAD"
-          messages="$(git log --format=%B "$range")"
-          if grep -Eq '^(feat|feature|fix)(\([^)]*\))?: |^[[:alnum:]_-]+(\([^)]*\))?!: |^BREAKING[ -]CHANGE: ' <<< "$messages"; then
-            echo "needed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-            echo "No releasable commits since the last stable tag — skipping release."
-          fi
-
       - name: Configure git identity
-        if: steps.release-check.outputs.needed == 'true'
+        if: steps.resolve.outputs.mode == 'code' || steps.resolve.outputs.mode == 'content'
         env:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
@@ -68,39 +63,57 @@ jobs:
           git config user.email "${APP_SLUG}[bot]@users.noreply.github.com"
 
       - name: Capture pre-bump HEAD
-        if: steps.release-check.outputs.needed == 'true'
+        if: steps.resolve.outputs.mode == 'code'
         id: pre-bump
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Bump version, changelog, and tag
-        if: steps.release-check.outputs.needed == 'true'
+        if: steps.resolve.outputs.mode == 'code'
         run: bun run release
+
+      - name: Tag content release
+        if: steps.resolve.outputs.mode == 'content'
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          git tag -a "$TAG" -m "Content release ${TAG}"
+          git push origin "refs/tags/${TAG}"
 
       - name: Check whether a release was created
         id: released
         env:
+          RELEASE_MODE: ${{ steps.resolve.outputs.mode }}
           PRE_BUMP_SHA: ${{ steps.pre-bump.outputs.sha }}
-          RELEASE_NEEDED: ${{ steps.release-check.outputs.needed }}
         run: |
-          # Also keep the HEAD check in case the release tool declines a bump.
-          if [ "$RELEASE_NEEDED" != "true" ] || [ "$(git rev-parse HEAD)" = "$PRE_BUMP_SHA" ]; then
-            echo "No releasable commits since the last tag — nothing to bump."
-            echo "released=false" >> "$GITHUB_OUTPUT"
-          else
+          if [ "$RELEASE_MODE" = "content" ]; then
             echo "released=true" >> "$GITHUB_OUTPUT"
+          elif [ "$RELEASE_MODE" = "code" ] && [ "$(git rev-parse HEAD)" != "$PRE_BUMP_SHA" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release to publish."
+            echo "released=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Push commit and tag
-        if: steps.released.outputs.released == 'true'
+        if: steps.resolve.outputs.mode == 'code' && steps.released.outputs.released == 'true'
         run: git push --follow-tags origin HEAD:master
 
       - name: Expose version and tag
         id: version
         if: steps.released.outputs.released == 'true'
+        env:
+          RELEASE_MODE: ${{ steps.resolve.outputs.mode }}
+          CONTENT_VERSION: ${{ steps.resolve.outputs.version }}
+          CONTENT_TAG: ${{ steps.resolve.outputs.tag }}
         run: |
-          version="$(jq -r .version package.json)"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          if [ "$RELEASE_MODE" = "content" ]; then
+            echo "version=${CONTENT_VERSION}" >> "$GITHUB_OUTPUT"
+            echo "tag=${CONTENT_TAG}" >> "$GITHUB_OUTPUT"
+          else
+            version="$(jq -r .version package.json)"
+            echo "version=${version}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     needs: bump
@@ -163,6 +176,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.bump.outputs.tag }}
+          fetch-depth: 0
           sparse-checkout: |
             CHANGELOG.md
           sparse-checkout-cone-mode: false
@@ -173,6 +187,7 @@ jobs:
           name: dist-tarball
 
       - name: Extract release notes from CHANGELOG
+        if: needs.bump.outputs.mode != 'content'
         env:
           VERSION: ${{ needs.bump.outputs.version }}
         run: |
@@ -196,6 +211,27 @@ jobs:
           ' CHANGELOG.md > release-notes.md
           if [ ! -s release-notes.md ]; then
             echo "Could not find a CHANGELOG.md section for version ${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Generate content release notes
+        if: needs.bump.outputs.mode == 'content'
+        env:
+          TAG: ${{ needs.bump.outputs.tag }}
+          PREV_TAG: ${{ needs.bump.outputs.prev_tag }}
+        run: |
+          range="${PREV_TAG:+${PREV_TAG}..}HEAD"
+          commits="$(git log --no-merges --format='- %s (%h)' "$range")"
+          if [ -z "$commits" ]; then
+            commits="$(git log --format='- %s (%h)' "$range")"
+          fi
+          {
+            echo "## Content release ${TAG}"
+            echo
+            echo "$commits"
+          } > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "Could not generate release notes for content release ${TAG}" >&2
             exit 1
           fi
 
