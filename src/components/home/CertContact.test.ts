@@ -104,6 +104,47 @@ test('renders the remote credential link when provided', async () => {
   expect(result).toContain('Ver credencial');
 });
 
+test('renders the first cert credential as an external anchor', async () => {
+  const container = await AstroContainer.create();
+  const firstHref = 'https://www.credly.com/badges/first-cert';
+  const secondHref = 'https://www.credly.com/badges/second-cert';
+  const result = await container.renderToString(CertContact, {
+    props: {
+      certs: [
+        {
+          published: true,
+          name: 'First Published Cert',
+          issuer: 'Issuer One',
+          badge: { top: 'ONE', bottom: 'A' },
+          credential: {
+            label: { en: 'View first credential', es: 'Ver primera' },
+            href: firstHref,
+          },
+        },
+        {
+          published: true,
+          name: 'Second Published Cert',
+          issuer: 'Issuer Two',
+          badge: { top: 'TWO', bottom: 'B' },
+          credential: {
+            label: { en: 'View second credential', es: 'Ver segunda' },
+            href: secondHref,
+          },
+        },
+      ],
+    },
+  });
+
+  const tag = anchorTagFor(result, firstHref);
+  expect(tag).toContain('target="_blank"');
+  expect(tag).toContain('rel="noopener"');
+  // SSR renders only the active slide's anchor. The other href may still
+  // appear in island props, so assert it is not an <a>.
+  expect(result).not.toMatch(
+    new RegExp(`<a[^>]*href="${escapeRegExp(secondHref)}"`),
+  );
+});
+
 test('renders both language variants of the cert tag', async () => {
   const { certTag } = await loadHomepageContent();
   const container = await AstroContainer.create();

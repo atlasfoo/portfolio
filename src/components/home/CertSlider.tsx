@@ -13,11 +13,15 @@ export interface CertSlide {
   issued?: string;
   expires?: string;
   status?: { en: string; es: string };
+  credential?: { label: { en: string; es: string }; href: string };
 }
 
 interface Props {
   certs: readonly CertSlide[];
-  /** Override for the first cert's remote credential link. Omitted → no link. */
+  /**
+   * LEGACY override applying only to the first cert (index 0), for backward
+   * compat with direct callers. Later certs use `CertSlide.credential`.
+   */
   credential?: { label: { en: string; es: string }; href: string };
   tag?: { en: string; es: string };
 }
@@ -71,6 +75,13 @@ export default function CertSlider({ certs, credential, tag }: Props) {
     setIndex(((next % count) + count) % count);
     if (fromUser) setTakenOver(true);
   }
+
+  const activeCredential =
+    count === 0
+      ? undefined
+      : index === 0
+        ? (credential ?? certs[0]?.credential)
+        : certs[index]?.credential;
 
   return (
     <div
@@ -196,15 +207,16 @@ export default function CertSlider({ certs, credential, tag }: Props) {
         })}
       </div>
 
-      {credential && (
+      {activeCredential && (
         <a
-          href={credential.href}
+          href={activeCredential.href}
           target="_blank"
           rel="noopener"
+          data-testid="cert-credential-link"
           className="inline-flex w-fit items-center gap-1 font-mono text-[11px] text-primary2 hover:text-text"
         >
-          <span data-lang-content="en">{credential.label.en}</span>
-          <span data-lang-content="es">{credential.label.es}</span>
+          <span data-lang-content="en">{activeCredential.label.en}</span>
+          <span data-lang-content="es">{activeCredential.label.es}</span>
           <span aria-hidden="true">↗</span>
         </a>
       )}
