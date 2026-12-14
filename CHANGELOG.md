@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.0](https://github.com/atlasfoo/portfolio/compare/v0.1.0...v1.0.0) (2026-12-14)
+
+### Features
+
+* **release:** add dated content-only release flow ([8f524b2](https://github.com/atlasfoo/portfolio/commit/8f524b2298583c399df6afa170b18c1143c69b90))
+
+### Bug Fixes
+
+* **home:** pause cert slider autoplay independently on hover and focus ([77f47d9](https://github.com/atlasfoo/portfolio/commit/77f47d977fcaab1d3ea6f7f373f31c84df56368d)), references [#5](https://github.com/atlasfoo/portfolio/issues/5)
+* **home:** show each cert's own credential link in slider ([6711826](https://github.com/atlasfoo/portfolio/commit/6711826f3d89e14cd6dd1d08aff28c383723411b)), references [#5](https://github.com/atlasfoo/portfolio/issues/5)
 ## 0.1.0 (2026-11-23)
 
 ### ⚠ BREAKING CHANGES
