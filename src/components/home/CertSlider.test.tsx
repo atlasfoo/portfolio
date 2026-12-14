@@ -373,3 +373,126 @@ describe('CertSlider — per-cert credential link', () => {
     ).toBeNull();
   });
 });
+
+describe('CertSlider — hover and focus pause independently', () => {
+  const certOne = {
+    ...FIXTURE_CERTS[0],
+    credential: {
+      label: { en: 'View cert one', es: 'Ver cert uno' },
+      href: 'https://example.com/cert-one',
+    },
+  };
+  const certTwo = {
+    ...FIXTURE_CERTS[1],
+    credential: {
+      label: { en: 'View cert two', es: 'Ver cert dos' },
+      href: 'https://example.com/cert-two',
+    },
+  };
+
+  function sliderRoot(): HTMLElement {
+    return screen.getByTestId('cert-slider');
+  }
+
+  function credentialHref(): string | null {
+    return (
+      screen.getByTestId('cert-credential-link').getAttribute('href') ?? null
+    );
+  }
+
+  test('mouseleave does not resume autoplay while the credential link stays focused', () => {
+    vi.useFakeTimers();
+    render(<CertSlider certs={[certOne, certTwo]} />);
+    const slider = sliderRoot();
+    const link = screen.getByTestId('cert-credential-link');
+
+    expect(getPositionLabel().textContent).toContain('01 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-one');
+
+    fireEvent.mouseEnter(slider);
+    fireEvent.focusIn(link);
+    fireEvent.mouseLeave(slider);
+
+    // Step each interval. A single 10400ms jump wraps a resumed autoplay
+    // back to slide 1 and would hide the regression.
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(getPositionLabel().textContent).toContain('01 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-one');
+
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(getPositionLabel().textContent).toContain('01 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-one');
+  });
+
+  test('focus leaving does not resume autoplay while the pointer still hovers', () => {
+    vi.useFakeTimers();
+    render(
+      <div>
+        <CertSlider certs={[certOne, certTwo]} />
+        <button type="button">outside slider</button>
+      </div>,
+    );
+    const slider = sliderRoot();
+    const link = screen.getByTestId('cert-credential-link');
+    const outside = screen.getByRole('button', { name: 'outside slider' });
+    let relatedTarget: EventTarget | null = link;
+    link.addEventListener('focusout', (event) => {
+      relatedTarget = event.relatedTarget;
+    });
+
+    fireEvent.mouseEnter(slider);
+    fireEvent.focusIn(link);
+    fireEvent.focusOut(link, { relatedTarget: outside });
+    expect(relatedTarget).toBe(outside);
+
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(getPositionLabel().textContent).toContain('01 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-one');
+
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(getPositionLabel().textContent).toContain('01 / 02');
+
+    fireEvent.mouseLeave(slider);
+
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+    expect(getPositionLabel().textContent).toContain('02 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-two');
+  });
+
+  test('focus leaving the slider with no hover resumes autoplay after 5200ms', () => {
+    vi.useFakeTimers();
+    render(
+      <div>
+        <CertSlider certs={[certOne, certTwo]} />
+        <button type="button">outside slider</button>
+      </div>,
+    );
+    const link = screen.getByTestId('cert-credential-link');
+    const outside = screen.getByRole('button', { name: 'outside slider' });
+    let relatedTarget: EventTarget | null = link;
+    link.addEventListener('focusout', (event) => {
+      relatedTarget = event.relatedTarget;
+    });
+
+    fireEvent.focusIn(link);
+    fireEvent.focusOut(link, { relatedTarget: outside });
+    expect(relatedTarget).toBe(outside);
+
+    act(() => {
+      vi.advanceTimersByTime(5200);
+    });
+
+    expect(getPositionLabel().textContent).toContain('02 / 02');
+    expect(credentialHref()).toBe('https://example.com/cert-two');
+  });
+});

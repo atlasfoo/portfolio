@@ -34,30 +34,38 @@ function pad(index: number, count: number): string {
 
 /**
  * Two-cert slider. Autoplay is 5.2s and stops for good on next, previous, or
- * a dot. Hover and focus only pause it. Reduced motion or a single cert never
- * starts it.
+ * a dot (`takenOver`). Hover and focus pause independently; autoplay resumes
+ * only when both have ended. Reduced motion or a single cert never starts it.
  */
 export default function CertSlider({ certs, credential, tag }: Props) {
   const count = certs.length;
   const rootRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const paused = hoverPaused || focusPaused;
   const [takenOver, setTakenOver] = useState(false);
 
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const pause = () => setPaused(true);
-    const resume = () => setPaused(false);
-    el.addEventListener('mouseenter', pause);
-    el.addEventListener('mouseleave', resume);
-    el.addEventListener('focusin', pause);
-    el.addEventListener('focusout', resume);
+    const onMouseEnter = () => setHoverPaused(true);
+    const onMouseLeave = () => setHoverPaused(false);
+    const onFocusIn = () => setFocusPaused(true);
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && el.contains(next)) return;
+      setFocusPaused(false);
+    };
+    el.addEventListener('mouseenter', onMouseEnter);
+    el.addEventListener('mouseleave', onMouseLeave);
+    el.addEventListener('focusin', onFocusIn);
+    el.addEventListener('focusout', onFocusOut);
     return () => {
-      el.removeEventListener('mouseenter', pause);
-      el.removeEventListener('mouseleave', resume);
-      el.removeEventListener('focusin', pause);
-      el.removeEventListener('focusout', resume);
+      el.removeEventListener('mouseenter', onMouseEnter);
+      el.removeEventListener('mouseleave', onMouseLeave);
+      el.removeEventListener('focusin', onFocusIn);
+      el.removeEventListener('focusout', onFocusOut);
     };
   }, []);
 
