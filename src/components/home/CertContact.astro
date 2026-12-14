@@ -6,8 +6,8 @@ import Button from '../ui/Button.astro';
 import CertSlider from './CertSlider';
 
 /**
- * `certs` and `credential` let callers override certifications or the remote
- * verification link without editing YAML content.
+ * `certs` overrides published certifications. Each cert carries its own
+ * remote credential. The `credential` prop overrides only the first cert.
  */
 interface Props {
   certs?: readonly (CertCopy & { published?: boolean })[];
@@ -20,15 +20,15 @@ const { certifications, certTag, contact } = await loadHomepageContent();
 const activeCerts = (certs ?? certifications).filter(
   (cert) => cert.published !== false,
 );
-const resolvedCredential = credential ?? activeCerts[0]?.credential;
 
 const emailLink = contact.links.find((link) => link.id === 'email');
 const githubLink = contact.links.find((link) => link.id === 'github');
 const linkedinLink = contact.links.find((link) => link.id === 'linkedin');
 
-const slides = activeCerts.map((cert) => ({
+const slides = activeCerts.map((cert, i) => ({
   ...cert,
   image: resolveCertImage(cert.image),
+  credential: i === 0 ? (credential ?? cert.credential) : cert.credential,
 }));
 
 const PILL_CLASS =
@@ -42,12 +42,7 @@ const PILL_CLASS =
       aria-hidden="true"
     >
     </div>
-    <CertSlider
-      client:visible
-      certs={slides}
-      credential={resolvedCredential}
-      tag={certTag}
-    />
+    <CertSlider client:visible certs={slides} tag={certTag} />
   </div>
 
   <div

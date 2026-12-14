@@ -289,3 +289,87 @@ describe('CertSlider — Sad path (HOME-013)', () => {
     expect(document.activeElement).toBe(after);
   });
 });
+
+describe('CertSlider — per-cert credential link', () => {
+  const certOne = {
+    ...FIXTURE_CERTS[0],
+    credential: {
+      label: { en: 'View cert one', es: 'Ver cert uno' },
+      href: 'https://example.com/cert-one',
+    },
+  };
+  const certTwo = {
+    ...FIXTURE_CERTS[1],
+    credential: {
+      label: { en: 'View cert two', es: 'Ver cert dos' },
+      href: 'https://example.com/cert-two',
+    },
+  };
+
+  function credentialLink(): HTMLElement | null {
+    return screen.queryByTestId('cert-credential-link');
+  }
+
+  test('renders only the active cert href and swaps it after next', () => {
+    render(<CertSlider certs={[certOne, certTwo]} />);
+
+    const first = credentialLink();
+    expect(first?.getAttribute('href')).toBe('https://example.com/cert-one');
+    expect(screen.queryAllByTestId('cert-credential-link')).toHaveLength(1);
+    expect(
+      document.querySelector('a[href="https://example.com/cert-two"]'),
+    ).toBeNull();
+
+    fireEvent.click(getNextButton());
+
+    const second = credentialLink();
+    expect(second?.getAttribute('href')).toBe('https://example.com/cert-two');
+    expect(screen.queryAllByTestId('cert-credential-link')).toHaveLength(1);
+    expect(
+      document.querySelector('a[href="https://example.com/cert-one"]'),
+    ).toBeNull();
+  });
+
+  test('renders no credential link when the active cert has none', () => {
+    render(<CertSlider certs={[certOne, FIXTURE_CERTS[1]]} />);
+
+    expect(credentialLink()?.getAttribute('href')).toBe(
+      'https://example.com/cert-one',
+    );
+
+    fireEvent.click(getNextButton());
+
+    expect(credentialLink()).toBeNull();
+    expect(
+      document.querySelector('a[href="https://example.com/cert-one"]'),
+    ).toBeNull();
+  });
+
+  test('legacy top-level credential prop shows for the first cert only', () => {
+    render(
+      <CertSlider
+        certs={[certOne, certTwo]}
+        credential={{
+          label: { en: 'Legacy credential', es: 'Credencial heredada' },
+          href: 'https://example.com/legacy',
+        }}
+      />,
+    );
+
+    expect(credentialLink()?.getAttribute('href')).toBe(
+      'https://example.com/legacy',
+    );
+    expect(
+      document.querySelector('a[href="https://example.com/cert-one"]'),
+    ).toBeNull();
+
+    fireEvent.click(getNextButton());
+
+    expect(credentialLink()?.getAttribute('href')).toBe(
+      'https://example.com/cert-two',
+    );
+    expect(
+      document.querySelector('a[href="https://example.com/legacy"]'),
+    ).toBeNull();
+  });
+});
