@@ -1,0 +1,26 @@
+order: 5
+name: Información de clientes
+tags:
+  - fin
+stack:
+  - AI based OCR
+  - AI based biometric recognition
+  - DynamoDB
+  - .NET
+kind:
+  es: >-
+    Registro de información personal y biométrica de clientes y gestores
+    bancarios
+  en: >-
+    Registry of personal information and biometric data for customers and
+    related people
+description:
+  es: >-
+    Dominio de aplicaciones y sistemas para gestionar y facilitar la consulta
+    centralizada de información personal de clientes y personas relacionadas,
+    asi como facilitar su onboarding digital mediante mecanismos de
+    reconocimiento biométrico
+  en: >-
+    Applications and systems domain for the management of customers' and related
+    people data, simplifying and centralizing inquiries; as well as allowing
+    digital onboarding through AI powered biometric recognition.
