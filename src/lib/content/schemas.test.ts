@@ -457,6 +457,23 @@ describe('sectionsContentSchema', () => {
     );
   });
 
+  test('treats an empty Pages CMS bilingual object as an omitted lead or hint', () => {
+    const result = sectionsContentSchema.safeParse({
+      ...validSectionsContent,
+      capabilities: {
+        ...validSectionsContent.capabilities,
+        lead: {},
+        hint: {},
+      },
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.capabilities.lead).toBeUndefined();
+      expect(result.data.capabilities.hint).toBeUndefined();
+    }
+  });
+
   test('rejects missing sections, empty bilinguals, and unknown keys', () => {
     const invalidCases: unknown[] = [
       { ...validSectionsContent, projects: undefined },
@@ -854,6 +871,23 @@ describe('certificationSchema', () => {
     expect(certificationSchema.safeParse(fullCert).success).toBe(true);
   });
 
+  test('accepts Pages CMS Date values for issued and expires as UTC YYYY-MM-DD strings', () => {
+    const result = certificationSchema.safeParse({
+      order: 1,
+      published: true,
+      name: 'AWS Certified Solutions Architect Associate',
+      issuer: 'Amazon Web Services',
+      issued: new Date(Date.UTC(2026, 0, 3)),
+      expires: new Date(Date.UTC(2029, 0, 3)),
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.issued).toBe('2026-01-03');
+      expect(result.data.expires).toBe('2029-01-03');
+    }
+  });
+
   test('rejects missing published, invalid order, and malformed dates', () => {
     const base = {
       order: 0,
@@ -874,6 +908,8 @@ describe('certificationSchema', () => {
       { ...base, issued: '24-03-15' },
       { ...base, expires: '2027-13' },
       { ...base, expires: '' },
+      { ...base, issued: new Date(Number.NaN) },
+      { ...base, expires: new Date(Number.NaN) },
       { ...base, status: { en: 'Active', es: '' } },
       { ...base, badge: { top: '', bottom: 'CERTIFIED' } },
       {

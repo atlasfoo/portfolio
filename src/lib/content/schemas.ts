@@ -22,12 +22,27 @@ export const bilingualSchema = z
   })
   .strict();
 
-/** Validates ISO calendar month (`YYYY-MM`) or date (`YYYY-MM-DD`) strings. */
+/**
+ * Validates ISO calendar month (`YYYY-MM`) or date (`YYYY-MM-DD`) strings.
+ * A `Date` (Pages CMS unquoted YAML date at UTC midnight) is formatted from
+ * UTC calendar fields; the output is always a string.
+ */
 export const isoDateStringSchema = z
-  .string()
-  .regex(
-    /^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/,
-    'Expected ISO date YYYY-MM or YYYY-MM-DD',
+  .union([z.string(), z.date()])
+  .transform((value) => {
+    if (!(value instanceof Date)) return value;
+    const year = String(value.getUTCFullYear()).padStart(4, '0');
+    const month = String(value.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(value.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  })
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/,
+        'Expected ISO date YYYY-MM or YYYY-MM-DD',
+      ),
   );
 
 /**
@@ -133,13 +148,31 @@ export const heroContentSchema = z
   })
   .strict();
 
+/** Pages CMS writes `{}` when an optional bilingual field is left blank. */
+function blankOptionalBilingual(value: unknown): unknown {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0
+  ) {
+    return undefined;
+  }
+  return value;
+}
+
+const optionalBilingualSchema = z.preprocess(
+  blankOptionalBilingual,
+  bilingualSchema.optional(),
+);
+
 const sectionHeaderSchema = z
   .object({
     index: nonEmptyStringSchema,
     tag: bilingualSchema,
     title: bilingualSchema,
-    lead: bilingualSchema.optional(),
-    hint: bilingualSchema.optional(),
+    lead: optionalBilingualSchema,
+    hint: optionalBilingualSchema,
   })
   .strict();
 
