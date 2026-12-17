@@ -1,43 +1,47 @@
 sectors:
-  - id: 'financial'
+  - id: financial
     title:
-      es: 'Sector financiero'
-      en: 'Financial sector'
+      es: Sector financiero
+      en: Financial sector
     description:
-      es: 'Banca, transacciones y cumplimiento regulatorio.'
-      en: 'Banking, transactions and regulatory compliance.'
-  - id: 'healthcare'
+      es: Banca, transacciones y cumplimiento regulatorio.
+      en: Banking, transactions and regulatory compliance.
+  - id: healthcare
     title:
-      es: 'Sector médico'
-      en: 'Healthcare'
+      es: Sector médico
+      en: Healthcare
     description:
-      es: 'Sistemas para laboratorios y manejo de datos sensibles.'
-      en: 'Systems for labs and handling sensitive data.'
-  - id: 'non-bank'
+      es: >-
+        Sistemas para clínicas, laboratorios y manejo de datos sensibles de
+        pacientes.
+      en: >-
+        Systems for clinical centers, labs and handling patients' sensitive
+        data.
+  - id: non-bank
     title:
-      es: 'Sucursales no bancarias'
-      en: 'Non-bank branches'
+      es: Sucursales no bancarias
+      en: Non-bank branches
     description:
-      es: 'Corresponsalía y servicios financieros distribuidos.'
-      en: 'Agent networks and distributed financial services.'
-  - id: 'integrations'
+      es: Corresponsalía y servicios financieros distribuidos.
+      en: Agent networks and distributed financial services.
+  - id: integrations
     title:
-      es: 'Integraciones bancarias'
-      en: 'Banking integrations'
+      es: Integraciones bancarias
+      en: Banking integrations
     description:
-      es: 'Conexión de terceros con plataformas bancarias.'
-      en: 'Connecting third parties to banking platforms.'
-  - id: 'acceptance'
+      es: Conexión de terceros con plataformas bancarias.
+      en: Connecting third parties to banking platforms.
+  - id: acceptance
     title:
-      es: 'Aceptación de pagos'
-      en: 'Payment acceptance'
+      es: Aceptación de pagos
+      en: Payment acceptance
     description:
-      es: 'Cobros confiables, conciliados y a prueba de fallos.'
-      en: 'Reliable, reconciled, fail-safe collections.'
-  - id: 'issuing'
+      es: Cobros confiables, conciliados y a prueba de fallos.
+      en: Reliable, reconciled, fail-safe collections.
+  - id: issuing
     title:
-      es: 'Emisión de tarjetas'
-      en: 'Card issuing'
+      es: Emisión de tarjetas
+      en: Card issuing
     description:
-      es: 'Emisión y control de medios de pago a escala.'
-      en: 'Issuing and controlling payment cards at scale.'
+      es: Emisión y control de medios de pago a escala.
+      en: Issuing and controlling payment cards at scale.
