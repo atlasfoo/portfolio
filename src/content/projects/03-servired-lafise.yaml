@@ -1,14 +1,18 @@
 order: 3
-name: 'ServiRED LAFISE'
+name: ServiRED
 tags:
-  - 'fin'
+  - fin
 stack:
-  - '.NET Core'
-  - 'SQL'
-  - 'Azure DevOps'
+  - .NET Core
+  - MySQL
+  - React
+  - Queue based events
+  - Public integrations
 kind:
-  es: 'Red de sucursales no bancarias'
-  en: 'Non-bank branch network'
+  es: Red de sucursales no bancarias
+  en: Non-bank branch network
 description:
-  es: 'Plataforma para operar servicios financieros fuera de la sucursal tradicional.'
-  en: 'A platform to run financial services beyond the traditional branch.'
+  es: >-
+    Plataforma para operar servicios financieros fuera de la sucursal
+    tradicional.
+  en: A platform to run financial services beyond the traditional branch.
