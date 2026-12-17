@@ -1,16 +1,21 @@
 order: 2
-name: 'Core de Tarjetas LAFISE'
+name: Tarjetas LAFISE
 tags:
-  - 'pay'
-  - 'fin'
+  - pay
+  - fin
 stack:
-  - 'C# .NET'
-  - 'PostgreSQL'
-  - 'Amazon ECS'
-  - 'Event-driven'
+  - C# .NET
+  - PostgreSQL
+  - AWS
+  - Event-driven
+  - Databricks
 kind:
-  es: 'Emisión y control de tarjetas'
-  en: 'Card issuing & control'
+  es: Emisión y control de tarjetas
+  en: Card issuing & control
 description:
-  es: 'Core regional para emitir y controlar medios de pago en varios países.'
-  en: 'A regional core to issue and control payment cards across several countries.'
+  es: >-
+    Dominio de aplicaciones y sistemas para emitir y controlar instrumentos de
+    pago en la institución de manera regional.
+  en: >-
+    Applications and systems domain for issuing and servicing of payment
+    instruments in the organization, regionally.
