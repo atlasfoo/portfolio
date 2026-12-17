@@ -1,45 +1,55 @@
 groups:
-  - id: 'languages'
+  - id: languages
     label:
-      es: 'Lenguajes'
-      en: 'Languages'
+      es: Lenguajes
+      en: Languages
     items:
-      - 'C# (.NET Core)'
-      - 'Python · Django · FastAPI'
-      - 'Node.js'
-      - 'Java'
-      - 'SQL'
-  - id: 'frontend'
+      - C# (.NET Core)
+      - Python
+      - Node.js
+      - Java
+      - Go
+      - Rust
+  - id: frontend
     label:
-      es: 'Frontend'
-      en: 'Frontend'
+      es: Frontend
+      en: Frontend
     items:
-      - 'Next.js'
-      - 'React'
-      - 'React Native'
-  - id: 'devops'
+      - Next.js
+      - React
+      - React Native
+  - id: devops
     label:
-      es: 'DevOps & CI/CD'
-      en: 'DevOps & CI/CD'
+      es: DevOps & CI/CD
+      en: DevOps & CI/CD
     items:
-      - 'GitHub Actions'
-      - 'Azure Pipelines'
-      - 'GitHub'
-      - 'Azure DevOps'
-  - id: 'cloud'
+      - GitHub Actions
+      - Azure Pipelines
+  - id: cloud
     label:
-      es: 'Contenedores & Nube'
-      en: 'Containers & Cloud'
+      es: Contenedores & Nube
+      en: Containers & Cloud
     items:
-      - 'AWS'
-      - 'Amazon ECS'
-      - 'Kubernetes'
-  - id: 'architecture'
+      - OCI Workloads
+      - Serverless
+      - AWS
+      - Google Cloud
+      - Cloudflare
+  - id: architecture
     label:
-      es: 'Arquitectura'
-      en: 'Architecture'
+      es: Arquitectura
+      en: Architecture
     items:
-      - 'Microservicios'
-      - 'Event-driven'
-      - 'Vendorizada'
-      - 'No vendorizada'
+      - Microservicios
+      - Event-driven
+      - Vendored
+      - Vendor free
+  - id: data
+    label:
+      es: Datos
+      en: Data
+    items:
+      - PostgreSQL
+      - MySQL/MariaDB
+      - DynamoDB
+      - Databricks
