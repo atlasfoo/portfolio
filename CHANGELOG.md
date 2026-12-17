@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.1](https://github.com/atlasfoo/portfolio/compare/v1.0.0...v1.0.1) (2026-12-17)
+
+### Bug Fixes
+
+* fixes schemas to accept datetime from pagescms ([ae3b974](https://github.com/atlasfoo/portfolio/commit/ae3b97420e49d152b91c08fc146f4864af9a25b3))
 ## [1.0.0](https://github.com/atlasfoo/portfolio/compare/v0.1.0...v1.0.0) (2026-12-14)
 
 ### Features
