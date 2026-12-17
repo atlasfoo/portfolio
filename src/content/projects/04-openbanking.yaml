@@ -1,15 +1,16 @@
 order: 4
-name: 'OpenBanking'
+name: OpenBanking
 tags:
-  - 'fin'
+  - fin
 stack:
-  - 'FastAPI'
-  - 'OAuth2'
-  - 'AWS'
-  - 'Observabilidad'
+  - .NET
+  - OAuth2
+  - AWS
 kind:
-  es: 'Integraciones · Open Banking'
-  en: 'Integrations · Open Banking'
+  es: Integraciones · Open Banking
+  en: Integrations · Open Banking
 description:
-  es: 'Capa estándar para que terceros se conecten a plataformas bancarias con seguridad.'
-  en: 'A standard layer for third parties to securely connect to banking platforms.'
+  es: >-
+    Capa estándar para que terceros se conecten a plataformas bancarias con
+    seguridad.
+  en: A standard layer for third parties to securely connect to banking platforms.
