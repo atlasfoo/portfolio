@@ -1,16 +1,22 @@
 order: 1
-name: 'Poket'
+name: Poket
 tags:
-  - 'pay'
-  - 'fin'
+  - pay
+  - fin
 stack:
-  - 'React Native'
-  - 'Node.js'
-  - 'AWS'
-  - 'Kubernetes'
+  - React Native
+  - Node.js
+  - AWS
+  - .NET
 kind:
-  es: 'Billetera digital · Pagos'
-  en: 'Digital wallet · Payments'
+  es: Aceptación de pagos
+  en: Payments acceptance
 description:
-  es: 'Billetera y aceptación de pagos pensada para acercar servicios financieros a más personas.'
-  en: 'A wallet and payment acceptance product built to bring financial services to more people.'
+  es: >-
+    Aplicación móvil y plataforma aceptación de pagos pensada para habilitar a
+    la micro, pequeña y mediana empresa a la acecptación de pagos con tarjeta de
+    manera facil y a su escala.
+  en: >-
+    Mobile application and payment acceptance platform meant to make easier for
+    the micro, small and medium businesses to accept card payments to their
+    scales.
