@@ -1,58 +1,68 @@
 architecture:
-  index: '01'
+  index: "01"
   tag:
-    es: 'ARQUITECTURA EN VIVO'
-    en: 'LIVE ARCHITECTURE'
+    es: ARQUITECTURA EN VIVO
+    en: LIVE ARCHITECTURE
   title:
-    es: 'Una arquitectura, contada en vivo'
-    en: 'One architecture, told live'
+    es: El negocio convertido en código
+    en: When the business becomes code
   lead:
-    es: 'Así se ve un sistema diseñado para fallar bien: capas desacopladas, comunicación asíncrona y visibilidad de punta a punta.'
-    en: 'This is what a system designed to fail gracefully looks like: decoupled layers, async communication and end-to-end visibility.'
+    es: >-
+      Así se ve un sistema diseñado para fallar bien: capas desacopladas,
+      comunicación asíncrona y visibilidad de punta a punta.
+    en: >-
+      This is what a system designed to fail gracefully looks like: decoupled
+      layers, async communication and end-to-end visibility.
   hint:
-    es: '// pasa el cursor o toca cada pieza'
-    en: '// hover or tap each piece'
+    es: // pasa el cursor o toca cada pieza
+    en: // hover or tap each piece
 capabilities:
-  index: '02'
+  index: "02"
   tag:
-    es: 'CAPACIDADES'
-    en: 'CAPABILITIES'
+    es: CAPACIDADES
+    en: CAPABILITIES
   title:
-    es: 'Lo que hago bien'
-    en: 'What I do well'
+    es: Lo que hago bien
+    en: What I do well
+  lead: {}
+  hint: {}
 stack:
-  index: '03'
+  index: "03"
   tag:
-    es: 'STACK'
-    en: 'STACK'
+    es: STACK
+    en: STACK
   title:
-    es: 'Herramientas que domino'
-    en: 'Tools I’m fluent in'
+    es: Herramientas que domino
+    en: Tools I’m fluent in
+  lead: {}
+  hint: {}
 sectors:
-  index: '04'
+  index: "04"
   tag:
-    es: 'DOMINIOS'
-    en: 'DOMAINS'
+    es: DOMINIOS
+    en: DOMAINS
   title:
-    es: 'Dónde he dejado huella'
-    en: 'Where I’ve left a mark'
+    es: Dónde he dejado huella
+    en: Where I’ve left a mark
   lead:
-    es: 'Seis años cruzando sectores donde un error no es una opción.'
-    en: 'Six years across sectors where a mistake is not an option.'
+    es: Seis años cruzando sectores donde un error no es una opción.
+    en: Six years across sectors where a mistake is not an option.
+  hint: {}
 projects:
-  index: '05'
+  index: "05"
   tag:
-    es: 'PROYECTOS'
-    en: 'PROJECTS'
+    es: PROYECTOS
+    en: PROJECTS
   title:
-    es: 'Proyectos'
-    en: 'Projects'
+    es: Proyectos
+    en: Projects
   lead:
-    es: 'Una muestra de sistemas que llevé a producción.'
-    en: 'A sample of systems I took to production.'
+    es: Una muestra de sistemas que llevé a producción.
+    en: A sample of systems I took to production.
+  hint: {}
 projectsEmptyState:
-  es: 'Ningún proyecto coincide con este filtro.'
-  en: 'No projects match this filter.'
+  es: Ningún proyecto coincide con este filtro.
+  en: No projects match this filter.
 certTag:
-  es: 'CERTIFICACIÓN'
-  en: 'CERTIFICATION'
+  es: CERTIFICACIONES
+  en: CERTIFICATIONS
