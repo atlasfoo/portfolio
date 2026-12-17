@@ -1,71 +1,78 @@
 hero:
   kicker:
-    es: 'Arquitecto de Software · Nube AWS'
-    en: 'Software Architect · AWS Cloud'
+    es: Arquitecto de Software · Nube AWS
+    en: Software Architect · AWS Cloud
   title:
-    es: 'Construyo lo que el negocio no ve, pero siente cada día.'
-    en: 'I build what the business never sees — but feels every day.'
+    es: Construyo lo que el negocio no ve, pero siente cada día.
+    en: I build what the business never sees — but feels every day.
   subtitle:
-    es: 'Arquitecto de software en la nube con 6 años diseñando sistemas distribuidos en AWS: microservicios observables, resilientes y de alta disponibilidad. Me gusta cerrar la brecha entre la decisión técnica y el crecimiento del negocio.'
-    en: 'Cloud software architect with 6 years designing distributed systems on AWS: observable, resilient, highly-available microservices. I love closing the gap between the technical decision and business growth.'
+    es: >-
+      Arquitecto de software en la nube con 6 años diseñando sistemas
+      distribuidos en AWS: microservicios observables, resilientes y de alta
+      disponibilidad. Me gusta cerrar la brecha entre la decisión técnica y el
+      crecimiento del sostenible del negocio.
+    en: >-
+      Cloud software architect with 6 years designing distributed systems on
+      AWS: observable, resilient, highly-available microservices. I love closing
+      the gap between the technical decision and sustainable business growth.
   ctaPrimary:
-    href: '#contact'
+    href: "#contact"
     label:
-      es: 'Hablemos'
-      en: 'Let’s talk'
+      es: Hablemos
+      en: Let’s talk
   ctaSecondary:
-    href: '#projects'
+    href: "#projects"
     label:
-      es: 'Ver proyectos'
-      en: 'See projects'
+      es: Ver proyectos
+      en: See projects
   stats:
-    - id: 'years'
-      value: '06'
+    - id: years
+      value: "06"
       label:
-        es: 'años de experiencia'
-        en: 'years of experience'
-    - id: 'cert'
-      value: 'AWS'
+        es: años de experiencia
+        en: years of experience
+    - id: cert
+      value: AWS
       label:
-        es: 'arquitecto certificado'
-        en: 'certified architect'
-    - id: 'region'
-      value: 'LATAM'
+        es: arquitecto certificado
+        en: certified architect
+    - id: region
+      value: LATAM
       label:
-        es: 'financiero · médico · pagos'
-        en: 'finance · health · payments'
-terminalTitle: '~/atlasfoo — zsh'
+        es: financiero · médico · pagos
+        en: finance · health · payments
+terminalTitle: ~/atlasfoo — zsh
 terminalLines:
-  - tone: 'prompt'
-    es: '$ whoami'
-    en: '$ whoami'
-  - tone: 'identity'
-    es: 'Jerry Mejia<atlasfoo> · arquitecto_cloud'
-    en: 'Jerry Mejia<atlasfoo> · cloud_architect'
-  - tone: 'prompt'
-    es: '$ cat perfil.json'
-    en: '$ cat profile.json'
-  - tone: 'muted'
-    es: '{'
-    en: '{'
-  - tone: 'muted'
-    es: '  "años": 6,'
-    en: '  "years": 6,'
-  - tone: 'muted'
-    es: '  "nube": "AWS",'
-    en: '  "cloud": "AWS",'
-  - tone: 'muted'
-    es: '  "foco": ["distribuido","resiliente","alta_disponibilidad"]'
-    en: '  "focus": ["distributed","resilient","high_availability"]'
-  - tone: 'muted'
-    es: '}'
-    en: '}'
-  - tone: 'prompt'
-    es: '$ ./deploy --region latam --strategy zero-downtime'
-    en: '$ ./deploy --region latam --strategy zero-downtime'
-  - tone: 'success'
-    es: '✓ build   ✓ tests   ✓ canary 100%'
-    en: '✓ build   ✓ tests   ✓ canary 100%'
-  - tone: 'highlight'
-    es: 'sistemas en producción. negocio creciendo.'
-    en: 'systems in production. business growing.'
+  - tone: prompt
+    es: $ whoami
+    en: $ whoami
+  - tone: identity
+    es: Jerry Mejia<atlasfoo> · arquitecto_cloud
+    en: Jerry Mejia<atlasfoo> · cloud_architect
+  - tone: prompt
+    es: $ cat perfil.json
+    en: $ cat profile.json
+  - tone: muted
+    es: "{"
+    en: "{"
+  - tone: muted
+    es: "  \"años\": 6,"
+    en: "  \"years\": 6,"
+  - tone: muted
+    es: "  \"nube\": \"AWS\","
+    en: "  \"cloud\": \"AWS\","
+  - tone: muted
+    es: "  \"foco\": [\"distribuido\",\"resiliente\",\"alta_disponibilidad\"]"
+    en: "  \"focus\": [\"distributed\",\"resilient\",\"high_availability\"]"
+  - tone: muted
+    es: "}"
+    en: "}"
+  - tone: prompt
+    es: $ ./deploy --region latam --strategy zero-downtime
+    en: $ ./deploy --region latam --strategy zero-downtime
+  - tone: success
+    es: ✓ build   ✓ tests   ✓ canary 100%
+    en: ✓ build   ✓ tests   ✓ canary 100%
+  - tone: highlight
+    es: sistemas en producción. negocio creciendo.
+    en: systems in production. business growing.
