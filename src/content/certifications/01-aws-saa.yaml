@@ -1,20 +1,25 @@
 order: 1
 published: true
 badge:
-  top: 'AWS'
-  bottom: 'CERTIFIED'
-image: '/certs/cert-aws-saa.png'
-name: 'AWS Certified Solutions Architect'
-issuer: 'Amazon Web Services'
+  top: AWS
+  bottom: CERTIFIED
+image: /certs/cert-aws-saa.png
+name: AWS Certified Solutions Architect Associate
+issuer: Amazon Web Services
 dates:
   issued:
-    es: 'Emitido'
-    en: 'Issued'
+    es: Emitido
+    en: Issued
   expires:
-    es: 'Vence'
-    en: 'Expires'
-issued: '2024-03-15'
-expires: '2027-03-15'
+    es: Vence
+    en: Expires
+issued: 2026-01-03
+expires: 2029-01-03
 status:
-  es: 'Vigente · Verificable'
-  en: 'Active · Verifiable'
+  es: Vigente · Verificable
+  en: Active · Verifiable
+credential:
+  label:
+    es: Ver certification
+    en: See certificate
+  href: https://cp.certmetrics.com/amazon/en/public/verify/credential/c15320b3af7d4b13ab6778acaa617fdc
