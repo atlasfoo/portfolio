@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.2](https://github.com/atlasfoo/portfolio/compare/v1.0.1...v1.0.2) (2026-12-18)
+
+### Bug Fixes
+
+* **content:** updated some content ([8b99b39](https://github.com/atlasfoo/portfolio/commit/8b99b39c34f5661fb17a61e5fd3f212d5fa343af))
+* **head:** repair favicon SVG XML and configure OpenDesign icon assets ([59ebee6](https://github.com/atlasfoo/portfolio/commit/59ebee6ee3e7c8e5baeb6076bdc86e08964666e1))
 ## [1.0.1](https://github.com/atlasfoo/portfolio/compare/v1.0.0...v1.0.1) (2026-12-17)
 
 ### Bug Fixes
