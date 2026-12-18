@@ -116,13 +116,18 @@ test('nav and favicon SVG show the atlasfoo isologo and wordmark, not jerry.meji
   expect(navMatch).not.toMatch(/<span[^>]*rounded-\[3px\][^>]*bg-primary/);
   expect(navMatch).not.toMatch(/<span[^>]*bg-primary[^>]*>\s*<\/span>/);
 
-  // Favicon is linked and its SVG file contains the atlasfoo mark
+  // Favicon is linked and its SVG file contains the atlasfoo mark without invalid XML comments
   expect(result).toContain('href="/favicon.svg"');
   const faviconSvg = readFileSync(
     new URL('../../public/favicon.svg', import.meta.url),
     'utf-8',
   );
   expect(faviconSvg).toContain('atlasfoo');
+  const xmlComments = faviconSvg.match(/<!--([\s\S]*?)-->/g) ?? [];
+  for (const comment of xmlComments) {
+    const inner = comment.slice(4, -3);
+    expect(inner).not.toContain('--');
+  }
 });
 
 test('wordmark text atlasfoo remains visible on the page if the nav SVG is absent', async () => {
