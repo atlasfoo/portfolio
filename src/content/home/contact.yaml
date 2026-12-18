@@ -1,14 +1,10 @@
 title:
-  es: 'Hablemos de tu sistema'
-  en: 'Let’s talk about your system'
+  es: 'Contacto'
+  en: 'Contact'
 lead:
-  es: 'Reclutador o cliente: si necesitas a alguien que entienda el código y el negocio por igual, escríbeme.'
-  en: 'Recruiter or client: if you need someone who speaks both code and business, reach out.'
+  es: 'Si tienes algun problema en el que pueda ayudarte, contáctame. También puedes seguirme en estas redes para estar al tanto de lo que hago.'
+  en: 'Feel free to contact me if you have any business that I can help you. Also you can follow me to be in touch to what I do.'
 links:
-  - id: 'email'
-    href: 'mailto:iscomejia15@outlook.com'
-    label: 'iscomejia15@outlook.com'
-    external: false
   - id: 'github'
     href: 'https://github.com/atlasfoo'
     label: 'github/atlasfoo'
