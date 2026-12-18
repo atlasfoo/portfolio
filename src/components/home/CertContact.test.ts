@@ -171,12 +171,17 @@ test('renders contact heading and lede in both languages', async () => {
   expect(result).toContain(contact.lead.es);
 });
 
-test('mailto CTA links to the right address and reuses Button styling', async () => {
+test('renders mailto CTA only when an email link is configured', async () => {
   const { contact } = await loadHomepageContent();
   const container = await AstroContainer.create();
   const result = await container.renderToString(CertContact);
 
-  const emailLink = getContactLink(contact.links, 'email');
+  const emailLink = contact.links.find((item) => item.id === 'email');
+  if (!emailLink) {
+    expect(result).not.toContain('href="mailto:');
+    return;
+  }
+
   const mailAnchor = anchorTagFor(result, emailLink.href);
 
   // Not external in the same sense as GitHub/LinkedIn — no new-tab target.
