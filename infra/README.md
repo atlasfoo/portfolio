@@ -136,7 +136,7 @@ secretas):
 | `AWS_ROLE_ARN` | ARN del rol IAM de CI | `infra.yml` |
 | `PULUMI_BACKEND_URL` | `s3://<bucket>?region=<region>` | `infra.yml` |
 | `CLOUDFLARE_ACCOUNT_ID` | account id de Cloudflare | `infra.yml`, `deploy.yml` |
-| `BUMP_APP_ID` | El App ID numérico de la GitHub App de bump (`release.yml` pinea `actions/create-github-app-token@v1`, cuyo `action.yml` solo acepta `app-id`, no `client-id` — verificado con `actionlint`) | `release.yml` |
+| `BUMP_APP_ID` | El App ID numérico de la GitHub App de bump (`release.yml` pinea `actions/create-github-app-token@v3`, que aún acepta `app-id`, deprecado en favor de `client-id`) | `release.yml` |
 
 **Secrets del repo** (`Settings → Secrets → Actions`):
 
